@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-let timer: number | null = null;
+let timer: ReturnType<typeof setTimeout>;
 
 interface DeviceStore {
   sn: string;

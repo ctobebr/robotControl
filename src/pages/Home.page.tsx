@@ -14,7 +14,7 @@ export function HomePage() {
 
   const { socket } = useSocket();
   const { setStatus, setUsage, setRecording } = useDeviceStore();
-  const timer = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
 
   const mappingStart = async () => {
     const res = await axios.post(
