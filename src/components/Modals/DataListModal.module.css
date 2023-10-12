@@ -1,0 +1,13 @@
+.table {
+
+  tr {
+    button {
+      visibility: hidden;
+    }
+    @mixin hover {
+      button {
+        visibility: visible;
+      }
+    }
+  }
+}

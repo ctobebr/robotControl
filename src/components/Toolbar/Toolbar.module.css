@@ -1,0 +1,28 @@
+.toolbar {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    z-index: 100;
+}
+
+.dropDownItem {
+    color: var(--mantine-color-gray-0);
+    padding: 15px 15px 15px 15px;
+    cursor: pointer;
+    opacity: 0.6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  
+    @mixin hover {
+      opacity: 1;
+      background-color: var(--mantine-color-dark-5);
+    }
+
+    &[data-actived='true'] {
+      opacity: 1;
+      background-color: var(--mantine-color-dark-5);
+    }
+  }
+  

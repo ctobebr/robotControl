@@ -1,0 +1,154 @@
+import { ActionIcon, Box, Popover, Stack, Text, Tooltip } from '@mantine/core';
+import { useState } from 'react';
+import classes from './Toolbar.module.css';
+
+import {
+  Database,
+  NavigationArrow,
+  Perspective,
+  UserFocus,
+  CubeFocus,
+} from '@phosphor-icons/react';
+import DataListModal from '../Modals/DataListModal';
+import useSettingStore from '../../store/setting';
+
+const Toolbar = () => {
+  const { setCamera, camera } = useSettingStore((state) => state);
+  const { setAppearance, appearance } = useSettingStore((state) => state);
+  const [openDataListModal, setOpenDataListModal] = useState(false);
+
+  return (
+    <>
+      <Box className={classes.toolbar}>
+        <Stack>
+          <Tooltip
+            label="视角跟随"
+            openDelay={1000}
+            fz="xs"
+            position="left"
+            bg={'dark'}
+            styles={{
+              tooltip: {
+                color: 'white',
+              },
+            }}
+          >
+            <ActionIcon
+              variant="filled"
+              color={camera.follow ? 'blue' : 'gray.9'}
+              onClick={() =>
+                setCamera({
+                  ...camera,
+                  follow: !camera.follow,
+                })
+              }
+            >
+              <NavigationArrow />
+            </ActionIcon>
+          </Tooltip>
+
+          <Popover
+            position="left"
+            styles={{
+              dropdown: {
+                border: 'none',
+                borderRadius: 0,
+              },
+            }}
+          >
+            <Popover.Target>
+              <Tooltip
+                label="切换视角"
+                openDelay={1000}
+                fz="xs"
+                position="left"
+                bg={'dark'}
+                styles={{
+                  tooltip: {
+                    color: 'white',
+                  },
+                }}
+              >
+                <ActionIcon variant="filled" color="gray.9">
+                  <Perspective />
+                </ActionIcon>
+              </Tooltip>
+            </Popover.Target>
+            <Popover.Dropdown p={0}>
+              <Stack gap={0}>
+                <Stack
+                  gap={1}
+                  className={classes.dropDownItem}
+                  data-actived={camera.isFirstPerson}
+                  onClick={() => {
+                    // 设置第一人称视角
+                    setCamera({
+                      ...camera,
+                      isFirstPerson: true,
+                    });
+
+                    // 隐藏轨迹与定位
+                    setAppearance({
+                      ...appearance,
+                      footprint: {
+                        ...appearance.footprint,
+                        visible: false,
+                      },
+                      location: {
+                        ...appearance.location,
+                        visible: false,
+                      },
+                    });
+                  }}
+                >
+                  <UserFocus size={20} />
+                  <Text fz="sm" fw="bold">
+                    第一人称
+                  </Text>
+                </Stack>
+
+                <Stack
+                  gap={1}
+                  className={classes.dropDownItem}
+                  data-actived={!camera.isFirstPerson}
+                  onClick={() =>
+                    setCamera({
+                      ...camera,
+                      isFirstPerson: false,
+                    })
+                  }
+                >
+                  <CubeFocus size={20} />
+                  <Text fz="sm" fw="bold">
+                    第三人称
+                  </Text>
+                </Stack>
+              </Stack>
+            </Popover.Dropdown>
+          </Popover>
+
+          <Tooltip
+            label="数据列表"
+            openDelay={1000}
+            fz="xs"
+            position="left"
+            bg={'dark'}
+            styles={{
+              tooltip: {
+                color: 'white',
+              },
+            }}
+          >
+            <ActionIcon variant="filled" color="gray.9" onClick={() => setOpenDataListModal(true)}>
+              <Database />
+            </ActionIcon>
+          </Tooltip>
+        </Stack>
+      </Box>
+
+      <DataListModal opened={openDataListModal} onClose={() => setOpenDataListModal(false)} />
+    </>
+  );
+};
+
+export default Toolbar;

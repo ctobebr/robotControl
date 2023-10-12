@@ -1,0 +1,147 @@
+import { ActionIcon, Group, Modal, Pagination, Stack, Table } from '@mantine/core';
+import axios from 'axios';
+import dayjs from 'dayjs';
+import { useEffect, useState } from 'react';
+
+import { Download, Trash } from '@phosphor-icons/react';
+
+import classes from './DataListModal.module.css';
+
+interface DataListModalProps {
+  opened: boolean;
+  onClose: () => void;
+}
+
+interface IData {
+  name: string;
+  createdTime: string;
+  size: number;
+}
+
+const formatSize = (size: number) => {
+  if (size < 1024) {
+    return `${size}B`;
+  } else if (size < 1024 * 1024) {
+    return `${(size / 1024).toFixed(2)}KB`;
+  } else if (size < 1024 * 1024 * 1024) {
+    return `${(size / (1024 * 1024)).toFixed(2)}MB`;
+  } else {
+    return `${(size / (1024 * 1024 * 1024)).toFixed(2)}GB`;
+  }
+};
+
+const DataListModal = ({ opened, onClose }: DataListModalProps) => {
+  const [allData, setAllData] = useState<string[]>([]);
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+  });
+  const [paginationData, setPaginationData] = useState<IData[]>([]);
+
+  const fetchFileData = async (): Promise<IData[]> => {
+    const { data } = await axios.get('http://192.168.1.100:9000/data', { responseType: 'text' });
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(data, 'text/html');
+    const preTag = doc.getElementsByTagName('pre')[0];
+    const textContent = preTag.textContent || '';
+
+    const lines = textContent.split('\n').slice(1); // 去掉第一行（不包含文件信息）
+    const files: IData[] = [];
+
+    lines.forEach((line) => {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length >= 4) {
+        const name = parts[0];
+        const createdTime = `${parts[1]} ${parts[2]}`;
+        const size = Number(parts[3]);
+
+        files.push({ name, createdTime, size });
+      }
+    });
+    setAllData(files.map((item) => item.name));
+    // sort by createdTime
+    files.sort((a, b) => {
+      return dayjs(b.createdTime).valueOf() - dayjs(a.createdTime).valueOf();
+    });
+    return files;
+  };
+
+  const handleDownloadData = (name: string) => {
+    const url = `http://192.168.1.100:9000/data/${name}`;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.target = '_blank';
+    document.body.appendChild(link);
+    link.click();
+  };
+
+  const handleDeleteData = (name: string) => {};
+
+  useEffect(() => {
+    if (opened) {
+      fetchFileData().then((files) => {
+        setPagination((pagination) => ({ ...pagination, total: files.length }));
+
+        const start = (pagination.current - 1) * pagination.pageSize;
+        const end = start + pagination.pageSize;
+        setPaginationData(files.slice(start, end));
+      });
+    }
+  }, [pagination.current, pagination.pageSize, opened]);
+
+  return (
+    <Modal title="数据列表" size={800} opened={opened} onClose={onClose} withCloseButton centered>
+      <Stack align="end">
+        <Table className={classes.table}>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>序号</Table.Th>
+              <Table.Th>数据名称</Table.Th>
+              <Table.Th>创建时间</Table.Th>
+              {/* <Table.Th>文件大小</Table.Th> */}
+              <Table.Th>操作</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {paginationData.map((item, index) => (
+              <Table.Tr key={item.name}>
+                <Table.Td>{index + 1}</Table.Td>
+                <Table.Td>{item.name}</Table.Td>
+                <Table.Td>{dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')}</Table.Td>
+                {/* <Table.Td>{formatSize(item.size)}</Table.Td> */}
+                <td style={{ width: 100 }}>
+                  <Group>
+                    <ActionIcon
+                      variant="light"
+                      color="blue"
+                      onClick={() => handleDownloadData(item.name)}
+                    >
+                      <Download />
+                    </ActionIcon>
+                    <ActionIcon
+                      variant="light"
+                      color="red"
+                      onClick={() => handleDeleteData(item.name)}
+                    >
+                      <Trash />
+                    </ActionIcon>
+                  </Group>
+                </td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+        <Pagination
+          size={'sm'}
+          total={pagination.total / pagination.pageSize}
+          value={pagination.current}
+          onChange={(page) => setPagination((pagination) => ({ ...pagination, current: page }))}
+        />
+      </Stack>
+    </Modal>
+  );
+};
+
+export default DataListModal;

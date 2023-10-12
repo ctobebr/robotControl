@@ -1,0 +1,24 @@
+.section {
+    visibility: hidden;
+  pointer-events: all;
+}
+
+.wrapper {
+  ::-webkit-outer-spin-button,
+  ::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  @mixin hover {
+    .section {
+      visibility: visible;
+    }
+  }
+}
+
+.input {
+  cursor: ew-resize;
+  text-align: center;
+  font-family: monospace;
+}

@@ -1,0 +1,156 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+
+interface SettingStore {
+  appearance: {
+    points: {
+      size: number;
+      alpha: number;
+      shape: 'square' | 'circle';
+      sizeAttenuation: boolean;
+      visible: boolean;
+    };
+    scaleplate: {
+      size: number;
+      alpha: number;
+      shape: 'grid' | 'polar';
+      division: number;
+      color: string;
+      visible: boolean;
+    };
+    axes: {
+      size: number;
+      visible: boolean;
+    };
+    footprint: {
+      size: number;
+      alpha: number;
+      color: string;
+      visible: boolean;
+    };
+    location: {
+      size: number;
+      color: string;
+      visible: boolean;
+    };
+  };
+  setAppearance: (appearance: SettingStore['appearance']) => void;
+
+  camera: {
+    fov: number;
+    follow: boolean;
+    followMode: 'pose' | 'position'
+    isFirstPerson: boolean;
+    offset: [number, number, number];
+  };
+  setCamera: (camera: SettingStore['camera']) => void;
+
+  tools: {
+    clip: {
+      enabled: boolean;
+      visible: boolean;
+      position: [number, number, number];
+      rotation: [number, number, number];
+      scale: [number, number, number];
+      inside: boolean;
+    };
+    stats: {
+      enabled: boolean;
+    };
+  };
+
+  setTools: (tools: SettingStore['tools']) => void;
+  reset: () => void;
+}
+
+const defaultState = {
+  appearance: {
+    points: {
+      size: 0.1,
+      alpha: 1,
+      shape: 'square' as 'square' | 'circle',
+      sizeAttenuation: false,
+      visible: true,
+    },
+    scaleplate: {
+      size: 10,
+      alpha: 0.3,
+      shape: 'grid' as 'grid' | 'polar',
+      division: 10,
+      storkeWidth: 1,
+      color: '#fff',
+      visible: true,
+    },
+    axes: {
+      size: 5,
+      visible: true,
+    },
+    footprint: {
+      size: 1,
+      alpha: 0.5,
+      color: '#0ff',
+      visible: true,
+    },
+    location: {
+      size: 1,
+      color: '#f00',
+      visible: true,
+    },
+  },
+  camera: {
+    fov: 75,
+    follow: false,
+    followMode: 'position' as 'pose' | 'position',
+    isFirstPerson: false,
+    offset: [0, 0, 0] as [number, number, number],
+  },
+  tools: {
+    clip: {
+      enabled: false,
+      visible: true,
+      position: [0, 0, 0] as [number, number, number],
+      rotation: [0, 0, 0] as [number, number, number],
+      scale: [1, 1, 1] as [number, number, number],
+      inside: false,
+    },
+    stats: {
+      enabled: false,
+    },
+  },
+};
+
+const useSettingStore = create<SettingStore>()(
+  persist(
+    (set) => ({
+      ...defaultState,
+
+      setAppearance: (appearance) => {
+        set({ appearance });
+      },
+
+      setCamera: (camera) => {
+        set({ camera });
+      },
+
+      setTools: (tools) => {
+        set({ tools });
+      },
+
+      reset: () => {
+        set(defaultState);
+      },
+    }),
+    {
+      name: 'setting-storage',
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: (state) => {
+        const filteredState = Object.fromEntries(
+          Object.entries(state).filter(([_, value]) => typeof value !== 'function')
+        );
+        return filteredState;
+      },
+    }
+  )
+);
+
+export default useSettingStore;

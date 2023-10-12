@@ -1,0 +1,13 @@
+.chevron {
+  &[data-rotate] {
+    transform: rotate(90deg);
+  }
+}
+
+.item {
+  padding-left: 10;
+  padding-right: 10;
+  &[data-active] {
+    background-color: var(--mantine-color-gray-9);
+  }
+}
