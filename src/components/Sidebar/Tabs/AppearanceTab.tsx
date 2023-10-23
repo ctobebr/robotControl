@@ -199,7 +199,7 @@ const AppearanceTab = () => {
                         { label: '网格', value: 'grid' },
                         { label: '极线', value: 'plume' },
                       ]}
-                      onChange={(v: string) =>
+                      onChange={(v: string|null) =>
                         setAppearance({
                           ...appearance,
                           scaleplate: {
