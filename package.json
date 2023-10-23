@@ -19,8 +19,8 @@
   "dependencies": {
     "@loaders.gl/core": "2.3.13",
     "@loaders.gl/draco": "2.3.13",
-    "@mantine/core": "7.1.2",
-    "@mantine/hooks": "7.1.2",
+    "@mantine/core": "^7.1.2",
+    "@mantine/hooks": "^7.1.2",
     "@mantine/modals": "^7.1.2",
     "@phosphor-icons/react": "^2.0.13",
     "@react-three/drei": "^9.84.2",
