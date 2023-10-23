@@ -40,7 +40,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const [paginationData, setPaginationData] = useState<IData[]>([]);
 
   const fetchFileData = async (): Promise<IData[]> => {
-    const { data } = await axios.get('http://192.168.1.100:9000/data', { responseType: 'text' });
+    const { data } = await axios.get('http://192.168.1.102:9000/data', { responseType: 'text' });
     const parser = new DOMParser();
     const doc = parser.parseFromString(data, 'text/html');
     const preTag = doc.getElementsByTagName('pre')[0];
@@ -68,7 +68,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   };
 
   const handleDownloadData = (name: string) => {
-    const url = `http://192.168.1.100:9000/data/${name}`;
+    const url = `http://192.168.1.102:9000/data/${name}`;
     const link = document.createElement('a');
     link.href = url;
     link.download = name;

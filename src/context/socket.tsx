@@ -16,7 +16,7 @@ export const SocketProvider = ({ children }: SocketProviderProps) => {
   const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    const newSocket = io(`http://192.168.1.100:8000/${import.meta.env.VITE_DEVICE_SN}`, {
+    const newSocket = io(`http://192.168.1.102:8000/${import.meta.env.VITE_DEVICE_SN}`, {
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
