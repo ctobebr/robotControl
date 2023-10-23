@@ -145,7 +145,7 @@ const AppearanceTab = () => {
                         { label: '圆形', value: 'circle' },
                         { label: '矩形', value: 'square' },
                       ]}
-                      onChange={(v: string) =>
+                      onChange={(v: string|null) =>
                         setAppearance({
                           ...appearance,
                           points: {
