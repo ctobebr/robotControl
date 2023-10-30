@@ -125,7 +125,7 @@ const Header = () => {
               modals.closeAll();
               // post recording start api
               axios.post(
-                `http://192.168.1.102:8000/api/devices/${
+                `http://${window.location.hostname}:8000/api/devices/${
                   import.meta.env.VITE_DEVICE_SN
                 }/record_start`,
                 {
@@ -144,7 +144,7 @@ const Header = () => {
 
   const handleStopRecording = () => {
     axios.post(
-      `http://192.168.1.102:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_stop`,
+      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_stop`,
       {}
     );
   };
@@ -160,7 +160,7 @@ const Header = () => {
       children: <Text fz="sm">重置建图会清除当前渲染并重新初始化建图程序，是否确认重置建图？</Text>,
       onConfirm: () => {
         axios.post(
-          `http://192.168.1.102:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_reset`,
+          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_reset`,
           {}
         );
 
