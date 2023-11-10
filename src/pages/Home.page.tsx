@@ -8,19 +8,52 @@ import Viewer from '../components/Viewer/Viewer';
 import { useSocket } from '../context/socket';
 import useDeviceStore from '../store/device';
 import axios from 'axios';
+import { SelectionPlus } from '@phosphor-icons/react';
 
 export function HomePage() {
   let tag = 0;
-
+  const shouldExecuteMapping = useRef(true);
   const { socket } = useSocket();
   const { setStatus, setUsage, setRecording } = useDeviceStore();
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
+  // 添加 timeoutId 的 useRef
+  const timeoutId = useRef<ReturnType<typeof setTimeout>>();
+
+
   const mappingStart = async () => {
-    const res = await axios.post(
-      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_start`
-    );
+    if ( shouldExecuteMapping.current) {
+      try {
+        const response = await axios.post(
+          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_start`
+        );
+        console.log(response.data); // 打印响应数据
+        return response.data; // 返回响应数据
+      } catch (error) {
+        console.error('POST请求出错:', error);
+        throw error; // 抛出错误以便上层代码处理
+      }
+    }
   };
+
+  // 定义防抖函数
+  type FuncType = (...args: any[]) => void;
+
+  function debounce<T extends FuncType>(func: T, delay: number): T {
+    let timeoutId: NodeJS.Timeout;
+
+    return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
+      const context = this;
+
+      // 清除上一次的定时器
+      clearTimeout(timeoutId);
+
+      // 创建一个新的定时器
+      timeoutId = setTimeout(function () {
+        func.apply(context, args);
+      }, delay);
+    } as T;
+  }
 
   useEffect(() => {
     if (socket) {
@@ -38,11 +71,13 @@ export function HomePage() {
         // set usage every 5 messages
         if (tag === 5) {
           if (navigationStatus === 1) {
+            clearTimeout(timeoutId.current);
+            shouldExecuteMapping.current = false;
             useDeviceStore.getState().setStatus('mapping');
           } else {
             setStatus('online');
-            // post mapping start api
-            mappingStart();
+            shouldExecuteMapping.current = true;
+            debounce(mappingStart, 5000)();
           }
           setUsage({
             cpu: cpuUsage,
@@ -55,9 +90,9 @@ export function HomePage() {
       });
 
       socket.on('RecordStatus', (msg) => {
-        const {value} = msg;
+        const { value } = msg;
         useDeviceStore.getState().setRecording(value === 1);
-      })
+      });
 
       socket.on('disconnect', () => {
         setStatus('offline');
@@ -68,6 +103,12 @@ export function HomePage() {
         });
       });
     }
+
+    return () => {
+      if (timer.current) {
+        clearTimeout(timer.current);
+      }
+    };
   }, [socket]);
 
   return (
