@@ -1,5 +1,5 @@
 import { Box } from '@mantine/core';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Header from '../components/Header/Header';
 import Sidebar from '../components/Sidebar/Sidebar';
@@ -12,22 +12,22 @@ import { SelectionPlus } from '@phosphor-icons/react';
 
 export function HomePage() {
   let tag = 0;
-  const shouldExecuteMapping = useRef(true);
+
+  const [socketConnected, setSocketConnected] = useState(false);
   const { socket } = useSocket();
   const { setStatus, setUsage, setRecording } = useDeviceStore();
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   // 添加 timeoutId 的 useRef
   const timeoutId = useRef<ReturnType<typeof setTimeout>>();
-
+  const shouldExecuteMapping = useRef(true);
 
   const mappingStart = async () => {
-    if ( shouldExecuteMapping.current) {
+    if (shouldExecuteMapping.current) {
       try {
         const response = await axios.post(
-          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_start`
+          `http://192.168.1.100:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_start`
         );
-        console.log(response.data); // 打印响应数据
         return response.data; // 返回响应数据
       } catch (error) {
         console.error('POST请求出错:', error);
@@ -57,6 +57,12 @@ export function HomePage() {
 
   useEffect(() => {
     if (socket) {
+      const intervalId = setInterval(() => {
+        if (socketConnected) {
+          debounce(mappingStart, 5000)();
+        }
+      }, 5000);
+
       socket.on('BaseStatus', (msg) => {
         // console.log(msg);
         const { cpuUsage, diskUsage, memoryUsage, navigationStatus } = msg;
@@ -66,6 +72,7 @@ export function HomePage() {
         timer.current = setTimeout(() => {
           setStatus('offline');
           setRecording(false);
+          setSocketConnected(false);
         }, 5000);
 
         // set usage every 5 messages
@@ -77,7 +84,7 @@ export function HomePage() {
           } else {
             setStatus('online');
             shouldExecuteMapping.current = true;
-            debounce(mappingStart, 5000)();
+            setSocketConnected(true);
           }
           setUsage({
             cpu: cpuUsage,
@@ -102,13 +109,14 @@ export function HomePage() {
           memory: 0,
         });
       });
-    }
 
-    return () => {
-      if (timer.current) {
-        clearTimeout(timer.current);
-      }
-    };
+      return () => {
+        clearInterval(intervalId);
+        if (timer.current) {
+          clearTimeout(timer.current);
+        }
+      };
+    }
   }, [socket]);
 
   return (
