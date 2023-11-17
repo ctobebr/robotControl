@@ -20,7 +20,7 @@ export function HomePage() {
 
   // 添加 timeoutId 的 useRef
   const timeoutId = useRef<ReturnType<typeof setTimeout>>();
-  const shouldExecuteMapping = useRef(true);
+  const shouldExecuteMapping = useRef(false);
 
   const mappingStart = async () => {
     if (shouldExecuteMapping.current) {
@@ -58,9 +58,7 @@ export function HomePage() {
   useEffect(() => {
     if (socket) {
       const intervalId = setInterval(() => {
-        if (socketConnected) {
-          debounce(mappingStart, 5000)();
-        }
+        debounce(mappingStart, 1000)();
       }, 5000);
 
       socket.on('BaseStatus', (msg) => {
@@ -72,7 +70,6 @@ export function HomePage() {
         timer.current = setTimeout(() => {
           setStatus('offline');
           setRecording(false);
-          setSocketConnected(false);
         }, 5000);
 
         // set usage every 5 messages
@@ -84,7 +81,6 @@ export function HomePage() {
           } else {
             setStatus('online');
             shouldExecuteMapping.current = true;
-            setSocketConnected(true);
           }
           setUsage({
             cpu: cpuUsage,
