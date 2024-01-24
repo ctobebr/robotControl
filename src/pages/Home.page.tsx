@@ -26,7 +26,7 @@ export function HomePage() {
     if (shouldExecuteMapping.current) {
       try {
         const response = await axios.post(
-          `http://192.168.1.100:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_start`
+          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_start`
         );
         return response.data; // 返回响应数据
       } catch (error) {
