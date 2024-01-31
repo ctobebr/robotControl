@@ -23,15 +23,15 @@
   top: 50px;
   bottom: 50px;
   width: 350px;
-  left: 0px;
+  right: 50px;
   z-index: 100;
   transition: transform 300ms ease;
-  transform: translateX(-350px);
+  transform: translateY(-200vh);
   user-select: none;
   background-color: var(--mantine-color-gray-9);
 
   &[data-opened='true'] {
-    transform: translateX(20px);
+    transform: translateY(0);
   }
 }
 

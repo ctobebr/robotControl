@@ -25,12 +25,12 @@ const CameraTab = () => {
       <Box my={6}>
         <ScrollArea.Autosize>
           <Accordion
-            defaultValue={['base', 'follow', 'offset']}
+            defaultValue={['follow', 'offset']}
             multiple
             classNames={{ chevron: classes.chevron, item: classes.item }}
             chevron={<CaretRight size={14} />}
           >
-            <Accordion.Item value="base">
+            {/* <Accordion.Item value="base">
               <Accordion.Control h={30}>
                 <Text fz="sm">基础</Text>
               </Accordion.Control>
@@ -59,7 +59,7 @@ const CameraTab = () => {
                   </Grid>
                 </Stack>
               </Accordion.Panel>
-            </Accordion.Item>
+            </Accordion.Item> */}
 
             <Accordion.Item value="follow">
               <Accordion.Control h={30}>
@@ -67,7 +67,7 @@ const CameraTab = () => {
               </Accordion.Control>
               <Accordion.Panel>
                 <Stack gap={2}>
-                  <Grid grow align="center">
+                  {/* <Grid grow align="center">
                     <Grid.Col span={4}>
                       <Text fz="xs" ta="right">
                         视角跟随
@@ -90,7 +90,7 @@ const CameraTab = () => {
                         }}
                       />
                     </Grid.Col>
-                  </Grid>
+                  </Grid> */}
 
                   <Grid grow align="center">
                     <Grid.Col span={4}>

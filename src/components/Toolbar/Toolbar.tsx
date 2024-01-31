@@ -3,6 +3,7 @@ import { useState } from 'react';
 import classes from './Toolbar.module.css';
 
 import {
+  Gear,
   Database,
   NavigationArrow,
   Perspective,
@@ -11,11 +12,13 @@ import {
 } from '@phosphor-icons/react';
 import DataListModal from '../Modals/DataListModal';
 import useSettingStore from '../../store/setting';
+import CommonSettings from '../Common/CommonSettings';
 
 const Toolbar = () => {
   const { setCamera, camera } = useSettingStore((state) => state);
   const { setAppearance, appearance } = useSettingStore((state) => state);
   const [openDataListModal, setOpenDataListModal] = useState(false);
+  const [openCommonSettings, setCommonSettings] = useState(false);
 
   return (
     <>
@@ -25,7 +28,7 @@ const Toolbar = () => {
             label="视角跟随"
             openDelay={1000}
             fz="xs"
-            position="left"
+            position="right"
             bg={'dark'}
             styles={{
               tooltip: {
@@ -48,7 +51,7 @@ const Toolbar = () => {
           </Tooltip>
 
           <Popover
-            position="left"
+            position="right"
             styles={{
               dropdown: {
                 border: 'none',
@@ -61,7 +64,7 @@ const Toolbar = () => {
                 label="切换视角"
                 openDelay={1000}
                 fz="xs"
-                position="left"
+                position="right"
                 bg={'dark'}
                 styles={{
                   tooltip: {
@@ -128,10 +131,27 @@ const Toolbar = () => {
           </Popover>
 
           <Tooltip
+            label="常用设置"
+            openDelay={1000}
+            fz="xs"
+            position="right"
+            bg={'dark'}
+            styles={{
+              tooltip: {
+                color: 'white',
+              },
+            }}
+          >
+            <ActionIcon variant="filled" color="gray.9" onClick={() => setCommonSettings(true)}>
+              <Gear />
+            </ActionIcon>
+          </Tooltip>
+
+          <Tooltip
             label="数据列表"
             openDelay={1000}
             fz="xs"
-            position="left"
+            position="right"
             bg={'dark'}
             styles={{
               tooltip: {
@@ -145,6 +165,8 @@ const Toolbar = () => {
           </Tooltip>
         </Stack>
       </Box>
+
+      <CommonSettings opened={openCommonSettings} onClose={() => setCommonSettings(false)} />
 
       <DataListModal opened={openDataListModal} onClose={() => setOpenDataListModal(false)} />
     </>

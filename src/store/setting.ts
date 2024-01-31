@@ -39,7 +39,7 @@ interface SettingStore {
   camera: {
     fov: number;
     follow: boolean;
-    followMode: 'pose' | 'position'
+    followMode: 'pose' | 'position';
     isFirstPerson: boolean;
     offset: [number, number, number];
   };
@@ -66,9 +66,9 @@ interface SettingStore {
 const defaultState = {
   appearance: {
     points: {
-      size: 0.1,
-      alpha: 1,
-      shape: 'square' as 'square' | 'circle',
+      size: 2,
+      alpha: 0.5,
+      shape: 'circle' as 'square' | 'circle',
       sizeAttenuation: false,
       visible: true,
     },
@@ -78,7 +78,7 @@ const defaultState = {
       shape: 'grid' as 'grid' | 'polar',
       division: 10,
       storkeWidth: 1,
-      color: '#fff',
+      color: '#00ff00',
       visible: true,
     },
     axes: {
@@ -88,17 +88,17 @@ const defaultState = {
     footprint: {
       size: 1,
       alpha: 0.5,
-      color: '#0ff',
+      color: '#fa6400',
       visible: true,
     },
     location: {
       size: 1,
       color: '#f00',
-      visible: true,
+      visible: false,
     },
   },
   camera: {
-    fov: 75,
+    fov: 70,
     follow: false,
     followMode: 'position' as 'pose' | 'position',
     isFirstPerson: false,

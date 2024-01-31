@@ -2,7 +2,6 @@ import { Box } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 
 import Header from '../components/Header/Header';
-import Sidebar from '../components/Sidebar/Sidebar';
 import Toolbar from '../components/Toolbar/Toolbar';
 import Viewer from '../components/Viewer/Viewer';
 import { useSocket } from '../context/socket';
@@ -26,7 +25,9 @@ export function HomePage() {
     if (shouldExecuteMapping.current) {
       try {
         const response = await axios.post(
-          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_start`
+          `http://${window.location.hostname}:8000/api/devices/${
+            import.meta.env.VITE_DEVICE_SN
+          }/mapping_start`
         );
         return response.data; // 返回响应数据
       } catch (error) {
@@ -121,7 +122,6 @@ export function HomePage() {
         <Toolbar />
         <Header />
         <Viewer />
-        <Sidebar />
       </Box>
     </>
   );

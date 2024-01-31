@@ -3,7 +3,7 @@
   "private": true,
   "version": "3.3.0",
   "scripts": {
-    "dev": "vite --host 192.168.3.193",
+    "dev": "vite --host 192.168.3.189",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

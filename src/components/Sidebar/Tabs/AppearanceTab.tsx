@@ -46,32 +46,7 @@ const AppearanceTab = () => {
             </Accordion.Control>
             <Accordion.Panel>
               <Stack gap={2}>
-                {/** 点大小 */}
-                <Grid grow align="center">
-                  <Grid.Col span={4}>
-                    <Text fz="xs" ta="right">
-                      大小
-                    </Text>
-                  </Grid.Col>
-                  <Grid.Col span={8}>
-                    <NumberInput
-                      min={0.1}
-                      max={10}
-                      step={0.1}
-                      value={appearance.points.size}
-                      precision={2}
-                      onChange={(v) =>
-                        setAppearance({
-                          ...appearance,
-                          points: {
-                            ...appearance.points,
-                            size: Number(v),
-                          },
-                        })
-                      }
-                    />
-                  </Grid.Col>
-                </Grid>
+                {/** 大小衰减 */}
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     {/** sizeAttenuation */}
@@ -101,34 +76,7 @@ const AppearanceTab = () => {
                   </Grid.Col>
                 </Grid>
 
-                {/** 点透明度 */}
-                <Grid grow align="center">
-                  <Grid.Col span={4}>
-                    <Text fz="xs" ta="right">
-                      透明度
-                    </Text>
-                  </Grid.Col>
-                  <Grid.Col span={8}>
-                    <NumberInput
-                      min={0.1}
-                      max={1}
-                      step={0.1}
-                      precision={1}
-                      value={appearance.points.alpha}
-                      onChange={(v) =>
-                        setAppearance({
-                          ...appearance,
-                          points: {
-                            ...appearance.points,
-                            alpha: Number(v),
-                          },
-                        })
-                      }
-                    />
-                  </Grid.Col>
-                </Grid>
-
-                {/** 点透明度 */}
+                {/** 形状 */}
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
@@ -320,7 +268,7 @@ const AppearanceTab = () => {
               <Accordion.Control h={30}>
                 <Text fz="sm">坐标轴</Text>
               </Accordion.Control>
-              <ActionIcon
+              {/* <ActionIcon
                 color="gray.5"
                 variant="subtle"
                 onClick={() => {
@@ -334,7 +282,7 @@ const AppearanceTab = () => {
                 }}
               >
                 {appearance.axes.visible ? <Eye size={14} /> : <EyeClosed size={14} />}
-              </ActionIcon>
+              </ActionIcon> */}
             </Box>
             <Accordion.Panel>
               <Stack gap={2}>
@@ -369,9 +317,9 @@ const AppearanceTab = () => {
           <Accordion.Item value="footprint">
             <Box display={'flex'} ta={'center'} pr={16}>
               <Accordion.Control h={30}>
-                <Text fz="sm">轨迹</Text>
+                <Text fz="s+m">轨迹</Text>
               </Accordion.Control>
-              <ActionIcon
+              {/* <ActionIcon
                 color="gray.5"
                 variant="subtle"
                 onClick={() => {
@@ -385,7 +333,7 @@ const AppearanceTab = () => {
                 }}
               >
                 {appearance.footprint.visible ? <Eye size={14} /> : <EyeClosed size={14} />}
-              </ActionIcon>
+              </ActionIcon> */}
             </Box>
             <Accordion.Panel>
               <Stack gap={2}>
