@@ -3,7 +3,7 @@
   "private": true,
   "version": "3.3.0",
   "scripts": {
-    "dev": "vite --host 192.168.3.189",
+    "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -23,7 +23,7 @@
     "@mantine/hooks": "^7.1.2",
     "@mantine/modals": "^7.1.2",
     "@phosphor-icons/react": "^2.0.13",
-    "@react-three/drei": "^9.84.2",
+    "@react-three/drei": "^9.77.6",
     "@react-three/fiber": "^8.14.2",
     "axios": "^1.5.1",
     "clsx": "^2.0.0",
@@ -78,6 +78,6 @@
     "storybook-dark-mode": "^3.0.0",
     "ts-jest": "^29.1.0",
     "typescript": "^5.0.4",
-    "vite": "^4.3.9"
+    "vite": "^5.0.12"
   }
 }

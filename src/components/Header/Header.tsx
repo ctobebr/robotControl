@@ -356,7 +356,7 @@ const Header = () => {
           </Group>
         </Group>
 
-        <Group w={300} justify="flex-end">
+        <Group w={350} justify="flex-end">
           <Box
             className={classes.toggleButton}
             style={{

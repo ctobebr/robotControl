@@ -66,7 +66,7 @@ interface SettingStore {
 const defaultState = {
   appearance: {
     points: {
-      size: 2,
+      size: 0.2,
       alpha: 0.5,
       shape: 'circle' as 'square' | 'circle',
       sizeAttenuation: false,

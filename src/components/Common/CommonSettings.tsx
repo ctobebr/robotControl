@@ -191,7 +191,7 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                       <Slider
                         value={appearance.points.size}
                         min={0.1}
-                        max={10}
+                        max={1}
                         step={0.1}
                         label={(value) => value.toFixed(1)}
                         onChange={(value: number) =>

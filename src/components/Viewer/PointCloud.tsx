@@ -131,13 +131,20 @@ const PointCloud = () => {
   const { size, alpha, sizeAttenuation } = useSettingStore((state) => state.appearance.points);
   const { clip } = useSettingStore((state) => state.tools);
   const { camera } = useThree();
+  const [totalVertexCount, setTotalVertexCount] = useState<number>(0);
 
   useEffect(() => {
     socket?.on('PointCloud', (msg) => {
       load(msg, DracoLoader, { worker: false }).then((data) => {
         const { POSITION, COLOR_0 } = data.attributes;
 
-        const { vertexCount } = data.header;
+        const { vertexCount, boundingBox } = data.header;
+
+        const minVertex = boundingBox[0];
+        const maxVertex = boundingBox[1];
+        const depth = Math.abs(maxVertex[2] - minVertex[2]);
+
+        console.log(boundingBox);
 
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('color', new THREE.BufferAttribute(COLOR_0.value, 3, true));
