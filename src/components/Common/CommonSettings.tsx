@@ -27,6 +27,7 @@ import {
   Share,
   ArrowClockwise,
 } from '@phosphor-icons/react';
+import { useEffect } from 'react';
 
 interface CommonProps {
   opened: boolean;
@@ -38,6 +39,14 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
   const fullscreen = useFullscreen();
   const { appearance, setAppearance } = useSettingStore((state) => state);
   const { camera, setCamera } = useSettingStore((state) => state);
+
+  const changeHeight = (value: any) => {
+    console.log(value);
+  };
+
+  useEffect(() => {
+    console.log(appearance.points.height);
+  }, [appearance.points.height]);
 
   return (
     <>
@@ -335,15 +344,24 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
 
                   <Grid.Col span={8}>
                     <RangeSlider
-                      minRange={0.2}
                       min={0}
-                      max={1}
-                      step={0.0005}
-                      defaultValue={[0.1245, 0.5535]}
+                      max={100}
+                      defaultValue={[0, 100]}
+                      step={0.1}
+                      minRange={0}
+                      label={(value) => `${value} %`}
+                      onChange={(value: Array<number>) => {
+                        setAppearance({
+                          ...appearance,
+                          points: {
+                            ...appearance.points,
+                            height: value,
+                          },
+                        });
+                      }}
                     />
                   </Grid.Col>
                 </Grid>
-
                 <Grid grow align="center" style={{ marginTop: '26px' }}>
                   <Grid.Col span={2}>
                     <Text fz="sm" ta="right">
@@ -359,7 +377,16 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                         { label: '开', value: '1' },
                         { label: '关', value: '0' },
                       ]}
-                      value={false ? '1' : '0'}
+                      value={appearance.points.reverse ? '1' : '0'}
+                      onChange={(value: string) =>
+                        setAppearance({
+                          ...appearance,
+                          points: {
+                            ...appearance.points,
+                            reverse: value === '1',
+                          },
+                        })
+                      }
                     />
                   </Grid.Col>
                 </Grid>

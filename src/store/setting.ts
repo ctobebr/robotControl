@@ -9,6 +9,8 @@ interface SettingStore {
       shape: 'square' | 'circle';
       sizeAttenuation: boolean;
       visible: boolean;
+      height: Array<number>;
+      reverse: boolean;
     };
     scaleplate: {
       size: number;
@@ -71,6 +73,8 @@ const defaultState = {
       shape: 'circle' as 'square' | 'circle',
       sizeAttenuation: false,
       visible: true,
+      height: [0, 100],
+      reverse: false,
     },
     scaleplate: {
       size: 10,
