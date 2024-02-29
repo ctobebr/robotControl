@@ -180,30 +180,44 @@ const PointCloud = () => {
   const [maxWidth, setMaxWidth] = useState<number>(0);
   const [maxHeight, setMaxHeight] = useState<number>(0);
   useEffect(() => {
+    let minX = 0;
+    let minY = 0;
+    let minZ = 0;
     let maxX = 0;
     let maxY = 0;
     let maxZ = 0;
-
+    
     socket?.on('PointCloud', (msg) => {
       load(msg, DracoLoader, { worker: false }).then((data) => {
         const { POSITION, COLOR_0 } = data.attributes;
 
         const { vertexCount, boundingBox } = data.header;
-        setMinVertex(new THREE.Vector3(boundingBox[0][0], boundingBox[0][1], boundingBox[0][2]));
-        setMaxVertex(new THREE.Vector3(boundingBox[1][0], boundingBox[1][1], boundingBox[1][2]));
 
-        if (maxX < boundingBox[1][0] - boundingBox[0][0]) {
-          maxX = boundingBox[1][0] - boundingBox[0][0];
+        if (minX > boundingBox[0][0]) {
+          minX = boundingBox[0][0];
         }
-        if (maxY < boundingBox[1][1] - boundingBox[0][1]) {
-          maxY = boundingBox[1][1] - boundingBox[0][1];
+        if (minY > boundingBox[0][1]) {
+          minY = boundingBox[0][1];
         }
-        if (maxZ < boundingBox[1][2] - boundingBox[0][2]) {
-          maxZ = boundingBox[1][2] - boundingBox[0][2];
+        if (minZ > boundingBox[0][2]) {
+          minZ = boundingBox[0][2];
         }
-        setMaxLong(maxX);
-        setMaxWidth(maxY);
-        setMaxHeight(maxZ);
+        if (maxX < boundingBox[1][0]) {
+          maxX = boundingBox[1][0];
+        }
+        if (maxY < boundingBox[1][1]) {
+          maxY = boundingBox[1][1];
+        }
+        if (maxZ < boundingBox[1][2]) {
+          maxZ = boundingBox[1][2];
+        }
+
+        setMinVertex(new THREE.Vector3(minX, minY, minZ));
+        setMaxVertex(new THREE.Vector3(maxX, maxY, maxZ));
+
+        setMaxLong(Math.abs(maxX) + Math.abs(minX));
+        setMaxWidth(Math.abs(maxY) + Math.abs(minY));
+        setMaxHeight(Math.abs(maxZ) + Math.abs(minZ));
 
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('color', new THREE.BufferAttribute(COLOR_0.value, 3, true));
@@ -265,6 +279,8 @@ const PointCloud = () => {
       maxHeight * (height[1] - height[0]) * 0.01
     );
     PointCloudMaterial.uniforms.clipBoxReverse2.value = reverse;
+
+    console.log(PointCloudMaterial.uniforms)
   }, [height, maxLong, maxWidth, maxHeight, minVertex, maxVertex, reverse]);
 
   return (
