@@ -1,0 +1,15 @@
+.box {
+  display: flex;
+  align-items: flex-end;
+  border: 0.1rem solid #424242;
+  background-color: #2e2e2e;
+}
+
+.wrapper {
+  flex: 1;
+}
+
+.input {
+  border: none;
+  text-align: center;
+}

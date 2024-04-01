@@ -12,12 +12,18 @@ interface DeviceStore {
     disk: number;
   };
   recordingTime: number;
+  networks: {
+    ip: string;
+    gw: string;
+    netMask: string;
+  };
 
   setSn: (sn: string) => void;
   setStatus: (status: DeviceStore['status']) => void;
   setRecording: (recording: DeviceStore['recording']) => void;
   setUsage: (usage: DeviceStore['usage']) => void;
   setRecordingTime: (recordingTime: DeviceStore['recordingTime']) => void;
+  setNetworks: (networks: DeviceStore['networks']) => void;
 }
 
 const useDeviceStore = create<DeviceStore>((set, get) => ({
@@ -29,6 +35,11 @@ const useDeviceStore = create<DeviceStore>((set, get) => ({
     cpu: 0,
     memory: 0,
     disk: 0,
+  },
+  networks: {
+    ip: '192.168.1.251',
+    gw: '192.168.1.1',
+    netMask: '255.255.0.0',
   },
 
   setSn: (sn) => set({ sn }),
@@ -50,6 +61,7 @@ const useDeviceStore = create<DeviceStore>((set, get) => ({
   },
   setUsage: (usage) => set({ usage }),
   setRecordingTime: (recordingTime) => set({ recordingTime }),
+  setNetworks: (networks) => set({ networks }),
 }));
 
 export default useDeviceStore;

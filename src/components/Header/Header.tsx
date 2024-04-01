@@ -13,6 +13,7 @@ import {
   ActionIcon,
   useMantineTheme,
   Center,
+  PinInput,
 } from '@mantine/core';
 import {
   ArrowClockwise,
@@ -24,6 +25,7 @@ import {
   VinylRecord,
   WifiHigh,
   List,
+  ShareNetwork,
 } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 import classes from './Header.module.css';
@@ -35,6 +37,8 @@ import axios from 'axios';
 import duration from 'dayjs/plugin/duration';
 import { useMemo, useState } from 'react';
 import Sidebar from '../Sidebar/Sidebar';
+
+import IpInput from '../Input/IpInput';
 
 dayjs.extend(duration); // 扩展dayjs以使用持续时间插件
 
@@ -83,12 +87,25 @@ function formatSecondsToMinutes(seconds: number) {
 //   );
 // };
 
+interface networksValue {
+  ip: string;
+  gw: string;
+  netMask: string;
+}
+
 const Header = () => {
   const theme = useMantineTheme();
 
-  const { sn, usage, status, recording, recordingTime } = useDeviceStore();
+  const { sn, usage, status, recording, recordingTime, networks, setNetworks } = useDeviceStore();
   const { socket } = useSocket();
   const [openSidebar, setOpenSidebar] = useState(false);
+  const [networksValue, setNetworksValue] = useState<networksValue>({
+    ip: networks.ip,
+    gw: networks.gw,
+    netMask: networks.netMask,
+  });
+
+  console.log('network', networks);
 
   const getColor = (value: number) => {
     if (value < 50) {
@@ -188,6 +205,127 @@ const Header = () => {
     }
     return theme.colors.gray[6];
   }, [status]);
+
+  const getNetworksValue = (value: string, type: string) => {
+    // setNetworks({
+    //   ...networks,
+    //   [type]: value,
+    // });
+    setNetworksValue({
+      ...networksValue,
+      [type]: value,
+    });
+  };
+
+  const handleOpenNetworkModal = () => {
+    modals.open({
+      title: '请输入想要修改的网络信息',
+      centered: true,
+      children: (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+            }}
+          >
+            <div style={{ marginRight: '10px', width: '30%', textAlign: 'center' }}>IP：</div>
+            <div style={{ width: '70%' }}>
+              <IpInput
+                value={networks.ip}
+                onIpChange={(ip) => getNetworksValue(ip, 'ip')}
+              ></IpInput>
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: '10px',
+              justifyContent: 'space-evenly',
+            }}
+          >
+            <div style={{ marginRight: '10px', width: '30%', textAlign: 'center' }}>网关：</div>
+            <div style={{ width: '70%' }}>
+              <IpInput
+                value={networks.gw}
+                onIpChange={(ip) => getNetworksValue(ip, 'gw')}
+              ></IpInput>
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: '10px',
+              justifyContent: 'space-evenly',
+            }}
+          >
+            <div style={{ marginRight: '10px', width: '30%', textAlign: 'center' }}>子网掩码：</div>
+            <div style={{ width: '70%' }}>
+              <IpInput
+                value={networks.netMask}
+                onIpChange={(ip) => getNetworksValue(ip, 'netMask')}
+              ></IpInput>
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-around',
+              marginTop: '20px',
+            }}
+          >
+            <Button
+              onClick={() => {
+                setNetworks(networksValue);
+                axios.post(
+                  `http://${window.location.hostname}:8000/api/devices/${
+                    import.meta.env.VITE_DEVICE_SN
+                  }/set_networks`,
+                  {
+                    ...networksValue,
+                    type: '1',
+                  }
+                );
+                socket?.on('ChangeLidarIpAck', (msg) => {
+                  if(msg.ackCode === 1){
+                         
+                  }
+                  socket.disconnect();
+                });
+              }}
+            >
+              确认
+            </Button>
+            <Button
+              onClick={() => {
+                axios.post(
+                  `http://${window.location.hostname}:8000/api/devices/${
+                    import.meta.env.VITE_DEVICE_SN
+                  }/set_networks`,
+                  {
+                    ...networksValue,
+                    type: '2',
+                  }
+                );
+                socket?.on('ChangeLidarIpAck', (msg) => {
+                  socket.disconnect();
+                });
+              }}
+            >
+              初始化
+            </Button>
+          </div>
+        </>
+      ),
+    });
+  };
 
   return (
     <>
@@ -356,7 +494,34 @@ const Header = () => {
           </Group>
         </Group>
 
-        <Group w={350} justify="flex-end">
+        <Group w={400} justify="flex-end">
+          <Box
+            className={classes.toggleButton}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              marginRight: '10px',
+            }}
+            onClick={() => {
+              handleOpenNetworkModal();
+            }}
+          >
+            <Tooltip
+              label="网络设置"
+              openDelay={1000}
+              fz="xs"
+              position="bottom"
+              bg={'dark'}
+              styles={{
+                tooltip: {
+                  color: 'white',
+                },
+              }}
+            >
+              <ShareNetwork color={theme.colors.gray[0]} size={18} />
+            </Tooltip>
+          </Box>
+
           <Box
             className={classes.toggleButton}
             style={{
@@ -406,7 +571,7 @@ const Header = () => {
           </Button>
         </Group>
       </Box>
-      
+
       <Sidebar opened={openSidebar} onClose={() => setOpenSidebar(false)} />
     </>
   );
