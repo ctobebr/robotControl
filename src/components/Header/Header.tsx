@@ -153,7 +153,9 @@ const Header = () => {
               modals.closeAll();
               // post recording start api
               axios.post(
-                `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_start`,
+                `http://${window.location.hostname}:8000/api/devices/${
+                  import.meta.env.VITE_DEVICE_SN
+                }/record_start`,
                 {
                   name: dataName,
                 }
@@ -170,7 +172,9 @@ const Header = () => {
 
   const handleStopRecording = () => {
     axios.post(
-      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_stop`,
+      `http://${window.location.hostname}:8000/api/devices/${
+        import.meta.env.VITE_DEVICE_SN
+      }/record_stop`,
       {}
     );
   };
@@ -186,7 +190,9 @@ const Header = () => {
       children: <Text fz="sm">重置建图会清除当前渲染并重新初始化建图程序，是否确认重置建图？</Text>,
       onConfirm: () => {
         axios.post(
-          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_reset`,
+          `http://${window.location.hostname}:8000/api/devices/${
+            import.meta.env.VITE_DEVICE_SN
+          }/mapping_reset`,
           {}
         );
 
@@ -265,40 +271,6 @@ const Header = () => {
               ></IpInput>
             </div>
           </div>
-          {/* <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginTop: '10px',
-              justifyContent: 'space-evenly',
-            }}
-          >
-            <div style={{ marginRight: '10px', width: '30%', textAlign: 'center' }}>网关：</div>
-            <div style={{ width: '70%' }}>
-              <IpInput
-                value={networks.gw}
-                onIpChange={(value) => getNetworksValue(value, 'gw')}
-              ></IpInput>
-            </div>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginTop: '10px',
-              justifyContent: 'space-evenly',
-            }}
-          >
-            <div style={{ marginRight: '10px', width: '30%', textAlign: 'center' }}>子网掩码：</div>
-            <div style={{ width: '70%' }}>
-              <IpInput
-                value={networks.netMask}
-                onIpChange={(value) => getNetworksValue(value, 'netMask')}
-              ></IpInput>
-            </div>
-          </div> */}
           <div
             style={{
               display: 'flex',
@@ -339,8 +311,10 @@ const Header = () => {
                     import.meta.env.VITE_DEVICE_SN
                   }/set_networks`,
                   {
-                    ...networksValue,
-                    type: 2,
+                    networks: {
+                      ...networksValue,
+                      type: 2,
+                    },
                   }
                 );
                 modals.closeAll();
