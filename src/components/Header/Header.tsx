@@ -14,6 +14,7 @@ import {
   useMantineTheme,
   Center,
   PinInput,
+  Notification,
 } from '@mantine/core';
 import {
   ArrowClockwise,
@@ -27,6 +28,7 @@ import {
   List,
   ShareNetwork,
 } from '@phosphor-icons/react';
+
 import { motion } from 'framer-motion';
 import classes from './Header.module.css';
 import dayjs from 'dayjs';
@@ -35,7 +37,7 @@ import useDeviceStore from '../../store/device';
 import { modals } from '@mantine/modals';
 import axios from 'axios';
 import duration from 'dayjs/plugin/duration';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Sidebar from '../Sidebar/Sidebar';
 
 import IpInput from '../Input/IpInput';
@@ -104,8 +106,10 @@ const Header = () => {
     gw: networks.gw,
     netMask: networks.netMask,
   });
+  const [networksNotification, setNetworksNotification] = useState(false);
+  const [networKsChange, setNetworKsChange] = useState(false);
 
-  console.log('network', networks);
+  // console.log('network', networks);
 
   const getColor = (value: number) => {
     if (value < 50) {
@@ -149,9 +153,7 @@ const Header = () => {
               modals.closeAll();
               // post recording start api
               axios.post(
-                `http://${window.location.hostname}:8000/api/devices/${
-                  import.meta.env.VITE_DEVICE_SN
-                }/record_start`,
+                `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_start`,
                 {
                   name: dataName,
                 }
@@ -168,9 +170,7 @@ const Header = () => {
 
   const handleStopRecording = () => {
     axios.post(
-      `http://${window.location.hostname}:8000/api/devices/${
-        import.meta.env.VITE_DEVICE_SN
-      }/record_stop`,
+      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_stop`,
       {}
     );
   };
@@ -186,9 +186,7 @@ const Header = () => {
       children: <Text fz="sm">重置建图会清除当前渲染并重新初始化建图程序，是否确认重置建图？</Text>,
       onConfirm: () => {
         axios.post(
-          `http://${window.location.hostname}:8000/api/devices/${
-            import.meta.env.VITE_DEVICE_SN
-          }/mapping_reset`,
+          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_reset`,
           {}
         );
 
@@ -198,6 +196,28 @@ const Header = () => {
       },
     });
   };
+
+  useEffect(() => {
+    socket?.on('ChangeLidarIpAck', (msg) => {
+      if (msg.ackCode === 1) {
+        setNetworksNotification(true);
+        setNetworKsChange(true);
+      } else if (msg.ackCode === -1) {
+        setNetworksNotification(true);
+        setNetworKsChange(false);
+      }
+    });
+  }, [socket]);
+
+  useEffect(() => {
+    if (networksNotification) {
+      const timer = setTimeout(() => {
+        setNetworksNotification(false);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [networksNotification]);
 
   const netColor = useMemo(() => {
     if (status !== 'offline') {
@@ -211,11 +231,17 @@ const Header = () => {
     //   ...networks,
     //   [type]: value,
     // });
-    setNetworksValue({
-      ...networksValue,
-      [type]: value,
+
+    setNetworksValue((networksValue) => {
+      // console.log('networksValue',networksValue);
+      return {
+        ...networksValue,
+        [type]: value,
+      };
     });
+    // console.log('getNetworksValue', value, type, networksValue);
   };
+  console.log('networksValue', networksValue);
 
   const handleOpenNetworkModal = () => {
     modals.open({
@@ -235,11 +261,11 @@ const Header = () => {
             <div style={{ width: '70%' }}>
               <IpInput
                 value={networks.ip}
-                onIpChange={(ip) => getNetworksValue(ip, 'ip')}
+                onIpChange={(value) => getNetworksValue(value, 'ip')}
               ></IpInput>
             </div>
           </div>
-          <div
+          {/* <div
             style={{
               display: 'flex',
               flexDirection: 'row',
@@ -252,7 +278,7 @@ const Header = () => {
             <div style={{ width: '70%' }}>
               <IpInput
                 value={networks.gw}
-                onIpChange={(ip) => getNetworksValue(ip, 'gw')}
+                onIpChange={(value) => getNetworksValue(value, 'gw')}
               ></IpInput>
             </div>
           </div>
@@ -269,10 +295,10 @@ const Header = () => {
             <div style={{ width: '70%' }}>
               <IpInput
                 value={networks.netMask}
-                onIpChange={(ip) => getNetworksValue(ip, 'netMask')}
+                onIpChange={(value) => getNetworksValue(value, 'netMask')}
               ></IpInput>
             </div>
-          </div>
+          </div> */}
           <div
             style={{
               display: 'flex',
@@ -283,22 +309,25 @@ const Header = () => {
           >
             <Button
               onClick={() => {
-                setNetworks(networksValue);
-                axios.post(
-                  `http://${window.location.hostname}:8000/api/devices/${
-                    import.meta.env.VITE_DEVICE_SN
-                  }/set_networks`,
-                  {
-                    ...networksValue,
-                    type: '1',
-                  }
-                );
-                socket?.on('ChangeLidarIpAck', (msg) => {
-                  if(msg.ackCode === 1){
-                         
-                  }
-                  socket.disconnect();
+                setNetworksValue((prevNetworksValue) => {
+                  console.log('networksValue', prevNetworksValue);
+
+                  setNetworks(prevNetworksValue);
+                  localStorage.setItem('networks', JSON.stringify(prevNetworksValue));
+                  axios.post(
+                    `http://${window.location.hostname}:8000/api/devices/${
+                      import.meta.env.VITE_DEVICE_SN
+                    }/set_networks`,
+                    {
+                      networks: {
+                        ...prevNetworksValue,
+                        type: 1,
+                      },
+                    }
+                  );
+                  return prevNetworksValue;
                 });
+                modals.closeAll();
               }}
             >
               确认
@@ -311,12 +340,10 @@ const Header = () => {
                   }/set_networks`,
                   {
                     ...networksValue,
-                    type: '2',
+                    type: 2,
                   }
                 );
-                socket?.on('ChangeLidarIpAck', (msg) => {
-                  socket.disconnect();
-                });
+                modals.closeAll();
               }}
             >
               初始化
@@ -329,6 +356,40 @@ const Header = () => {
 
   return (
     <>
+      {networksNotification && (
+        <Box
+          style={{
+            zIndex: '9999',
+            position: 'absolute',
+            top: 50,
+            right: 0,
+          }}
+        >
+          {networKsChange ? (
+            <Notification
+              color="green"
+              title="IP修改成功"
+              closeButtonProps={{ 'aria-label': 'Hide notification' }}
+              onClose={() => {
+                setNetworksNotification(false);
+              }}
+            >
+              已成功修改IP，请重启设备，并用设置的IP进入
+            </Notification>
+          ) : (
+            <Notification
+              color="red"
+              title="IP修改失败"
+              onClose={() => {
+                setNetworksNotification(false);
+              }}
+            >
+              请检查IP格式是否正确
+            </Notification>
+          )}
+        </Box>
+      )}
+
       <Box className={classes.header}>
         <Group w={300}>
           <Popover withArrow arrowPosition="side" position="bottom-start">
