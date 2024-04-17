@@ -365,7 +365,7 @@ const Header = () => {
       )}
 
       <Box className={classes.header}>
-        <Group w={300}>
+        <Group w={180}>
           <Popover withArrow arrowPosition="side" position="bottom-start">
             <Popover.Target>
               <Badge
@@ -483,7 +483,7 @@ const Header = () => {
           </Popover>
         </Group>
 
-        <Group gap={36}>
+        <Group gap={6}>
           <Group gap={6}>
             <RingProgress
               size={22}
@@ -494,9 +494,9 @@ const Header = () => {
               CPU
             </Text>
 
-            <Text fz="sm" fw="bold">
+            {/* <Text fz="sm" fw="bold">
               {usage.cpu}%
-            </Text>
+            </Text> */}
           </Group>
 
           <Group gap={6}>
@@ -508,9 +508,9 @@ const Header = () => {
             <Text fz="sm" c="gray.5" fw="bold">
               内存
             </Text>
-            <Text fz="sm" fw="bold">
+            {/* <Text fz="sm" fw="bold">
               {usage.memory}%
-            </Text>
+            </Text> */}
           </Group>
 
           <Group gap={6}>
@@ -523,19 +523,18 @@ const Header = () => {
               硬盘
             </Text>
 
-            <Text fz="sm" fw="bold">
+            {/* <Text fz="sm" fw="bold">
               {usage.disk}%
-            </Text>
+            </Text> */}
           </Group>
         </Group>
 
-        <Group w={400} justify="flex-end">
+        <Group w={392} justify="flex-end">
           <Box
             className={classes.toggleButton}
             style={{
               display: 'flex',
               alignItems: 'center',
-              marginRight: '10px',
             }}
             onClick={() => {
               handleOpenNetworkModal();
@@ -562,7 +561,6 @@ const Header = () => {
             style={{
               display: 'flex',
               alignItems: 'center',
-              marginRight: '16px',
             }}
             onClick={() => {
               setOpenSidebar(!openSidebar);
@@ -591,7 +589,7 @@ const Header = () => {
             onClick={recording ? handleStopRecording : handleOpenRecordingModal}
           >
             <Text fz="xs">
-              {recording ? `停止录制(${formatSecondsToMinutes(recordingTime)})` : '开始录制'}
+              {!recording ? `停止录制(${formatSecondsToMinutes(recordingTime)})` : '开始录制'}
             </Text>
           </Button>
 
