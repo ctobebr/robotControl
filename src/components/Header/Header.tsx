@@ -589,7 +589,7 @@ const Header = () => {
             onClick={recording ? handleStopRecording : handleOpenRecordingModal}
           >
             <Text fz="xs">
-              {!recording ? `停止录制(${formatSecondsToMinutes(recordingTime)})` : '开始录制'}
+              {recording ? `停止录制(${formatSecondsToMinutes(recordingTime)})` : '开始录制'}
             </Text>
           </Button>
 
