@@ -1,4 +1,5 @@
-import { ActionIcon, Group, Modal, Pagination, Stack, Table } from '@mantine/core';
+import { ActionIcon, Button, Group, Modal, Pagination, Stack, Table } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
@@ -40,7 +41,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const [paginationData, setPaginationData] = useState<IData[]>([]);
 
   const fetchFileData = async (): Promise<IData[]> => {
-    const { data } = await axios.get(`http://${window.location.hostname}:8000/api/data`, { responseType: 'text' });
+    const { data } = await axios.get(`http://${window.location.hostname}:9000/data`, { responseType: 'text' });
     const parser = new DOMParser();
     const doc = parser.parseFromString(data, 'text/html');
     const preTag = doc.getElementsByTagName('pre')[0];
@@ -68,7 +69,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   };
 
   const handleDownloadData = (name: string) => {
-    const url = `http://${window.location.hostname}:8000/api/data/${name}`;
+    const url = `http://${window.location.hostname}:9000/data/${name}`;
     const link = document.createElement('a');
     link.href = url;
     link.download = name;
@@ -77,7 +78,82 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     link.click();
   };
 
-  const handleDeleteData = (name: string) => {};
+  const handleDeleteDataModal = (name: string) => {
+    modals.open({
+      title: '是否要删除该数据',
+      centered: true,
+      children: (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+            }}
+          >
+            <div style={{ marginRight: '10px', width: '100%', textAlign: 'center' }}>
+              数据名称：{name}
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-around',
+              marginTop: '20px',
+            }}
+          >
+            <Button
+              onClick={() => {
+                deleteData(name);
+                modals.closeAll();
+              }}
+            >
+              确认
+            </Button>
+            <Button
+              onClick={() => {
+                modals.closeAll();
+              }}
+            >
+              取消
+            </Button>
+          </div>
+        </>
+      ),
+    });
+  };
+
+  const handleDeleteData = (name: string) => {
+    handleDeleteDataModal(name);
+  };
+
+  const deleteData = (name: string) => {
+    try {
+      axios
+        .delete(`http://${window.location.hostname}:8000/api/deleteData`, { data: { names: [name] } })
+        .then((res) => {
+          if (res.status === 200) {
+            fetchFileData().then((files) => {
+              setPagination((pagination) => ({ ...pagination, total: files.length }));
+
+              const start = (pagination.current - 1) * pagination.pageSize;
+              const end = start + pagination.pageSize;
+              setPaginationData(files.slice(start, end));
+            });
+          } else {
+            // Handle other status codes if needed
+            console.error('Delete request failed with status:', res.status);
+          }
+        })
+        .catch((error) => {
+          console.error('Error deleting data:', error);
+        });
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
 
   useEffect(() => {
     if (opened) {

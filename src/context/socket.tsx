@@ -24,12 +24,10 @@ export const SocketProvider = ({ children }: SocketProviderProps) => {
     });
 
     newSocket.on('connect', () => {
-      console.log('connected');
     });
 
     // if connection error, console log it
     newSocket.on('connect_error', (err) => {
-      console.log(`connect_error due to ${err.message}`);
     });
 
     setSocket(newSocket);

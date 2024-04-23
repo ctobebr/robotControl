@@ -280,7 +280,6 @@ const PointCloud = () => {
     );
     PointCloudMaterial.uniforms.clipBoxReverse2.value = reverse;
 
-    console.log(PointCloudMaterial.uniforms)
   }, [height, maxLong, maxWidth, maxHeight, minVertex, maxVertex, reverse]);
 
   return (

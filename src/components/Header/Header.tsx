@@ -247,7 +247,6 @@ const Header = () => {
     });
     // console.log('getNetworksValue', value, type, networksValue);
   };
-  console.log('networksValue', networksValue);
 
   const handleOpenNetworkModal = () => {
     modals.open({
@@ -282,7 +281,6 @@ const Header = () => {
             <Button
               onClick={() => {
                 setNetworksValue((prevNetworksValue) => {
-                  console.log('networksValue', prevNetworksValue);
 
                   setNetworks(prevNetworksValue);
                   localStorage.setItem('networks', JSON.stringify(prevNetworksValue));

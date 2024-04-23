@@ -21,7 +21,6 @@ import classes from './Tab.module.css';
 const CameraTab = () => {
   const { camera, setCamera } = useSettingStore((state) => state);
 
-  console.log('camera', camera);
   return (
     <>
       <Box my={6}>
