@@ -53,7 +53,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     lines.forEach((line) => {
       const parts = line.trim().split(/\s+/);
       if (parts.length >= 4) {
-        const name = parts[0];
+        const name = parts[0].replace(/\/$/, '');
         const createdTime = `${parts[1]} ${parts[2]}`;
         const size = Number(parts[3]);
 

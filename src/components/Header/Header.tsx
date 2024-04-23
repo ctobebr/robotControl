@@ -95,6 +95,11 @@ interface networksValue {
   netMask: string;
 }
 
+interface dataListItem {
+  name: string;
+  size: number;
+}
+
 const Header = () => {
   const theme = useMantineTheme();
 
@@ -108,7 +113,7 @@ const Header = () => {
   });
   const [networksNotification, setNetworksNotification] = useState(false);
   const [networKsChange, setNetworKsChange] = useState(false);
-
+  const [dataNamesNotification, setDataNamesNotification] = useState<boolean>(false);
   // console.log('network', networks);
 
   const getColor = (value: number) => {
@@ -147,19 +152,29 @@ const Header = () => {
               dataName = event.currentTarget.value;
             }}
           />
+          {/* 显示警告 */}
           <Button
             fullWidth
             onClick={() => {
-              modals.closeAll();
+              // modals.closeAll();
               // post recording start api
-              axios.post(
-                `http://${window.location.hostname}:8000/api/devices/${
-                  import.meta.env.VITE_DEVICE_SN
-                }/record_start`,
-                {
-                  name: dataName,
+              axios.get(`http://${window.location.hostname}:8000/api/dataDetails`).then((response) => {
+                const data = response.data.data;
+                const repetitiveName = data.every((item: dataListItem) => item.name !== dataName);
+
+                if (!repetitiveName) {
+                  setDataNamesNotification(true);
+                } else {
+                  axios.post(
+                    `http://${window.location.hostname}:8000/api/devices/${
+                      import.meta.env.VITE_DEVICE_SN
+                    }/record_start`,
+                    {
+                      name: dataName,
+                    }
+                  );
                 }
-              );
+              });
             }}
             mt="md"
           >
@@ -172,9 +187,7 @@ const Header = () => {
 
   const handleStopRecording = () => {
     axios.post(
-      `http://${window.location.hostname}:8000/api/devices/${
-        import.meta.env.VITE_DEVICE_SN
-      }/record_stop`,
+      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_stop`,
       {}
     );
   };
@@ -190,9 +203,7 @@ const Header = () => {
       children: <Text fz="sm">重置建图会清除当前渲染并重新初始化建图程序，是否确认重置建图？</Text>,
       onConfirm: () => {
         axios.post(
-          `http://${window.location.hostname}:8000/api/devices/${
-            import.meta.env.VITE_DEVICE_SN
-          }/mapping_reset`,
+          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_reset`,
           {}
         );
 
@@ -281,7 +292,6 @@ const Header = () => {
             <Button
               onClick={() => {
                 setNetworksValue((prevNetworksValue) => {
-
                   setNetworks(prevNetworksValue);
                   localStorage.setItem('networks', JSON.stringify(prevNetworksValue));
                   axios.post(
@@ -359,6 +369,28 @@ const Header = () => {
               请检查IP格式是否正确
             </Notification>
           )}
+        </Box>
+      )}
+
+      {dataNamesNotification && (
+        <Box
+          style={{
+            zIndex: '9999',
+            position: 'absolute',
+            top: 50,
+            right: 0,
+          }}
+        >
+          <Notification
+            color="red"
+            title="数据包名重复"
+            closeButtonProps={{ 'aria-label': 'Hide notification' }}
+            onClose={() => {
+              setDataNamesNotification(false);
+            }}
+          >
+            该数据包名已被使用，请输入不同的数据包名
+          </Notification>
         </Box>
       )}
 
