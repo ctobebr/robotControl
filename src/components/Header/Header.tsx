@@ -18,6 +18,7 @@ import {
 } from '@mantine/core';
 import {
   ArrowClockwise,
+  ArrowUUpLeft,
   CaretDown,
   Circle,
   Play,
@@ -100,6 +101,11 @@ interface dataListItem {
   size: number;
 }
 
+interface changeIpType {
+  ip: string;
+  type: number;
+}
+
 const Header = () => {
   const theme = useMantineTheme();
 
@@ -156,25 +162,27 @@ const Header = () => {
           <Button
             fullWidth
             onClick={() => {
-              // modals.closeAll();
               // post recording start api
-              axios.get(`http://${window.location.hostname}:8000/api/dataDetails`).then((response) => {
-                const data = response.data.data;
-                const repetitiveName = data.every((item: dataListItem) => item.name !== dataName);
+              axios
+                .get(`http://${window.location.hostname}:8000/api/dataDetails`)
+                .then((response) => {
+                  const data = response.data.data;
+                  const repetitiveName = data.every((item: dataListItem) => item.name !== dataName);
 
-                if (!repetitiveName) {
-                  setDataNamesNotification(true);
-                } else {
-                  axios.post(
-                    `http://${window.location.hostname}:8000/api/devices/${
-                      import.meta.env.VITE_DEVICE_SN
-                    }/record_start`,
-                    {
-                      name: dataName,
-                    }
-                  );
-                }
-              });
+                  if (!repetitiveName) {
+                    setDataNamesNotification(true);
+                  } else {
+                    axios.post(
+                      `http://${window.location.hostname}:8000/api/devices/${
+                        import.meta.env.VITE_DEVICE_SN
+                      }/record_start`,
+                      {
+                        name: dataName,
+                      }
+                    );
+                    modals.closeAll();
+                  }
+                });
             }}
             mt="md"
           >
@@ -187,7 +195,9 @@ const Header = () => {
 
   const handleStopRecording = () => {
     axios.post(
-      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/record_stop`,
+      `http://${window.location.hostname}:8000/api/devices/${
+        import.meta.env.VITE_DEVICE_SN
+      }/record_stop`,
       {}
     );
   };
@@ -203,7 +213,9 @@ const Header = () => {
       children: <Text fz="sm">重置建图会清除当前渲染并重新初始化建图程序，是否确认重置建图？</Text>,
       onConfirm: () => {
         axios.post(
-          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN}/mapping_reset`,
+          `http://${window.location.hostname}:8000/api/devices/${
+            import.meta.env.VITE_DEVICE_SN
+          }/mapping_reset`,
           {}
         );
 
@@ -230,7 +242,7 @@ const Header = () => {
     if (networksNotification) {
       const timer = setTimeout(() => {
         setNetworksNotification(false);
-      }, 3000);
+      }, 5000);
 
       return () => clearTimeout(timer);
     }
@@ -292,21 +304,73 @@ const Header = () => {
             <Button
               onClick={() => {
                 setNetworksValue((prevNetworksValue) => {
-                  setNetworks(prevNetworksValue);
-                  localStorage.setItem('networks', JSON.stringify(prevNetworksValue));
-                  axios.post(
-                    `http://${window.location.hostname}:8000/api/devices/${
-                      import.meta.env.VITE_DEVICE_SN
-                    }/set_networks`,
-                    {
-                      networks: {
-                        ...prevNetworksValue,
-                        type: 1,
-                      },
-                    }
-                  );
+                  handleChangeIpModal({ ip: prevNetworksValue.ip, type: 1 });
                   return prevNetworksValue;
                 });
+              }}
+            >
+              确认
+            </Button>
+            <Button
+              onClick={() => {
+                handleChangeIpModal({ ip: networks.ip, type: 2 });
+                // modals.closeAll();
+              }}
+            >
+              初始化
+            </Button>
+          </div>
+        </>
+      ),
+    });
+  };
+
+  const handleChangeIpModal = (data: changeIpType) => {
+    modals.open({
+      title: '是否要删除该数据',
+      centered: true,
+      closeButtonProps: {
+        icon: <ArrowUUpLeft></ArrowUUpLeft>,
+      },
+      children: (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+            }}
+          >
+            <div style={{ marginRight: '10px', width: '100%', textAlign: 'center' }}>
+              ip地址将{data.type === 1 ? '修改为：' + data.ip : '重置为：192.168.1.251'}
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-around',
+              marginTop: '20px',
+            }}
+          >
+            <Button
+              onClick={() => {
+                setNetworks({ ...networks, ip: data.ip });
+                localStorage.setItem('networks', JSON.stringify({ ...networks, ip: data.ip }));
+                axios.post(
+                  `http://${window.location.hostname}:8000/api/devices/${
+                    import.meta.env.VITE_DEVICE_SN
+                  }/set_networks`,
+                  {
+                    networks: {
+                      ip: data.ip,
+                      gw: '172.26.28.1',
+                      netMask: '255.255.255.0',
+                      type: data.type,
+                    },
+                  }
+                );
                 modals.closeAll();
               }}
             >
@@ -314,21 +378,10 @@ const Header = () => {
             </Button>
             <Button
               onClick={() => {
-                axios.post(
-                  `http://${window.location.hostname}:8000/api/devices/${
-                    import.meta.env.VITE_DEVICE_SN
-                  }/set_networks`,
-                  {
-                    networks: {
-                      ...networksValue,
-                      type: 2,
-                    },
-                  }
-                );
                 modals.closeAll();
               }}
             >
-              初始化
+              取消
             </Button>
           </div>
         </>
