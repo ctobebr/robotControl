@@ -313,7 +313,7 @@ const Header = () => {
             </Button>
             <Button
               onClick={() => {
-                handleChangeIpModal({ ip: networks.ip, type: 2 });
+                handleChangeIpModal({ ip: '192.168.1.251', type: 2 });
                 // modals.closeAll();
               }}
             >
