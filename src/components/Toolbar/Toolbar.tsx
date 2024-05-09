@@ -38,6 +38,7 @@ const Toolbar = () => {
           >
             <ActionIcon
               variant="filled"
+              size={60}
               color={camera.follow ? 'blue' : 'gray.9'}
               onClick={() =>
                 setCamera({
@@ -46,7 +47,7 @@ const Toolbar = () => {
                 })
               }
             >
-              <NavigationArrow />
+              <NavigationArrow size={30} />
             </ActionIcon>
           </Tooltip>
 
@@ -72,8 +73,8 @@ const Toolbar = () => {
                   },
                 }}
               >
-                <ActionIcon variant="filled" color="gray.9">
-                  <Perspective />
+                <ActionIcon variant="filled" color="gray.9" size={60}>
+                  <Perspective size={30}/>
                 </ActionIcon>
               </Tooltip>
             </Popover.Target>
@@ -142,8 +143,13 @@ const Toolbar = () => {
               },
             }}
           >
-            <ActionIcon variant="filled" color="gray.9" onClick={() => setCommonSettings(true)}>
-              <Gear />
+            <ActionIcon
+              variant="filled"
+              color="gray.9"
+              size={60}
+              onClick={() => setCommonSettings(true)}
+            >
+              <Gear size={30} />
             </ActionIcon>
           </Tooltip>
 
@@ -159,8 +165,13 @@ const Toolbar = () => {
               },
             }}
           >
-            <ActionIcon variant="filled" color="gray.9" onClick={() => setOpenDataListModal(true)}>
-              <Database />
+            <ActionIcon
+              variant="filled"
+              color="gray.9"
+              size={60}
+              onClick={() => setOpenDataListModal(true)}
+            >
+              <Database size={30} />
             </ActionIcon>
           </Tooltip>
         </Stack>

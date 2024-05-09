@@ -8,7 +8,7 @@ import JSZip from 'jszip';
 import { Download, Trash } from '@phosphor-icons/react';
 import { saveAs } from 'file-saver';
 import classes from './DataListModal.module.css';
-
+import './DataListModal.module.css';
 interface DataListModalProps {
   opened: boolean;
   onClose: () => void;
@@ -36,7 +36,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const [allData, setAllData] = useState<string[]>([]);
   const [pagination, setPagination] = useState({
     current: 1,
-    pageSize: 10,
+    pageSize: 6,
     total: 0,
   });
   const [paginationData, setPaginationData] = useState<IData[]>([]);
@@ -188,7 +188,21 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   }, [pagination.current, pagination.pageSize, opened]);
 
   return (
-    <Modal title="数据列表" size={800} opened={opened} onClose={onClose} withCloseButton centered>
+    <Modal
+      title="数据列表"
+      size={600}
+      opened={opened}
+      onClose={onClose}
+      withCloseButton
+      centered
+      className={classes.dataListModal}
+      style={{
+        // display: 'flex',
+        '.mantine-Modal-inner': {
+          justifyContent: 'left !important',
+        },
+      }}
+    >
       <Stack align="end">
         <Table className={classes.table}>
           <Table.Thead>
@@ -229,13 +243,15 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
             ))}
           </Table.Tbody>
         </Table>
-        <Pagination
-          size={'sm'}
-          total={pagination.total / pagination.pageSize}
-          value={pagination.current}
-          onChange={(page) => setPagination((pagination) => ({ ...pagination, current: page }))}
-        />
       </Stack>
+
+      <Pagination
+        size={'sm'}
+        total={pagination.total / pagination.pageSize}
+        value={pagination.current}
+        onChange={(page) => setPagination((pagination) => ({ ...pagination, current: page }))}
+        mt={14}
+      />
     </Modal>
   );
 };

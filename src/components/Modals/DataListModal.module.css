@@ -1,4 +1,4 @@
-.table {
+/* .table {
 
   tr {
     button {
@@ -9,5 +9,12 @@
         visibility: visible;
       }
     }
+  }
+} */
+
+.dataListModal {
+  & :global(.mantine-Modal-inner) {
+    justify-content: left !important;
+    padding: 0 !important;
   }
 }
