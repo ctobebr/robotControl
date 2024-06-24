@@ -327,7 +327,7 @@ const Header = () => {
 
   const handleChangeIpModal = (data: changeIpType) => {
     modals.open({
-      title: '是否要删除该数据',
+      title: '是否修改该ip',
       centered: true,
       closeButtonProps: {
         icon: <ArrowUUpLeft></ArrowUUpLeft>,
