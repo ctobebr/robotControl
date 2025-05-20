@@ -13,6 +13,7 @@ import {
   ScrollArea,
   Accordion,
   useMantineTheme,
+  Tooltip,
 } from '@mantine/core';
 import { useDisclosure, useFullscreen } from '@mantine/hooks';
 import classes from './CommonSettings.module.css';
@@ -26,15 +27,17 @@ import {
   X,
   Share,
   ArrowClockwise,
+  Info,
 } from '@phosphor-icons/react';
 import { useEffect } from 'react';
-
+import { useTranslation } from 'react-i18next';
 interface CommonProps {
   opened: boolean;
   onClose: () => void;
 }
 
 const CommonSettings = ({ opened, onClose }: CommonProps) => {
+  const { t } = useTranslation();
   // const [opened, toggle] = useDisclosure(false);
   const fullscreen = useFullscreen();
   const { appearance, setAppearance } = useSettingStore((state) => state);
@@ -110,7 +113,7 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                       }}
                     >
                       <Share />
-                      <Text fz="xs">导出配置</Text>
+                      <Text fz="xs">{t('exportConfig')}</Text>
                     </Stack>
 
                     <Stack
@@ -136,7 +139,7 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                       }}
                     >
                       <DownloadSimple />
-                      <Text fz="xs">导入配置</Text>
+                      <Text fz="xs">{t('importConfig')}</Text>
                     </Stack>
 
                     <Stack
@@ -147,7 +150,7 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                       }}
                     >
                       <ArrowClockwise />
-                      <Text fz="xs">重置配置</Text>
+                      <Text fz="xs">{t('resetConfig')}</Text>
                     </Stack>
                   </Group>
                 </Popover.Dropdown>
@@ -165,7 +168,7 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
           </Group>
         </Box>
         <Box px={16} mt={4}>
-          <Text>常用设置</Text>
+          <Text>{t('commonSettings')}</Text>
         </Box>
         <Box
           style={{
@@ -185,14 +188,55 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
           >
             <Accordion.Item value="appearance">
               <Accordion.Control h={30}>
-                <Text fz="sm">外观</Text>
+                <Text fz="sm">{t('appearance')}</Text>
               </Accordion.Control>
               <Accordion.Panel>
                 <Stack gap={2}>
                   <Grid grow align="center" style={{ marginTop: '26px' }}>
-                    <Grid.Col span={2}>
+                    <Grid.Col span={4}>
+                      <Group justify="flex-end">
+                        <Tooltip
+                          label={t('collectionModeTooltip')}
+                          fz="xs"
+                          bg={'dark'}
+                          styles={{
+                            tooltip: {
+                              color: 'white',
+                            },
+                          }}
+                        >
+                          <Info size={14} />
+                        </Tooltip>
+                        <Text fz="sm" ta="right">
+                          {t('collectionMode')}
+                        </Text>
+                      </Group>
+                    </Grid.Col>
+
+                    <Grid.Col span={8}>
+                      <SegmentedControl
+                        fullWidth
+                        size="xs"
+                        data={[
+                          { label: t('demoMode'), value: 'demo' },
+                          { label: t('workMode'), value: 'work' },
+                        ]}
+                        disabled={camera.isFirstPerson}
+                        value={appearance.collectionMode}
+                        onChange={(value: string) =>
+                          setAppearance({
+                            ...appearance,
+                            collectionMode: value as 'demo' | 'work',
+                          })
+                        }
+                      />
+                    </Grid.Col>
+                  </Grid>
+
+                  <Grid grow align="center" style={{ marginTop: '26px' }}>
+                    <Grid.Col span={4}>
                       <Text fz="sm" ta="right">
-                        点大小
+                        {t('pointSize')}
                       </Text>
                     </Grid.Col>
 
@@ -218,9 +262,9 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                   </Grid>
 
                   <Grid grow align="center" style={{ marginTop: '26px' }}>
-                    <Grid.Col span={2}>
+                    <Grid.Col span={4}>
                       <Text fz="sm" ta="right">
-                        透明度
+                        {t('opacity')}
                       </Text>
                     </Grid.Col>
 
@@ -245,9 +289,9 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                     </Grid.Col>
                   </Grid>
                   <Grid grow align="center" style={{ marginTop: '26px' }}>
-                    <Grid.Col span={2}>
+                    <Grid.Col span={4}>
                       <Text fz="sm" ta="right">
-                        坐标轴
+                        {t('axes')}
                       </Text>
                     </Grid.Col>
 
@@ -256,8 +300,8 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                         fullWidth
                         size="xs"
                         data={[
-                          { label: '开', value: '1' },
-                          { label: '关', value: '0' },
+                          { label: t('open'), value: '1' },
+                          { label: t('close'), value: '0' },
                         ]}
                         value={appearance.axes.visible ? '1' : '0'}
                         onChange={(value: string) =>
@@ -274,9 +318,9 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                   </Grid>
 
                   <Grid grow align="center" style={{ marginTop: '26px' }}>
-                    <Grid.Col span={2}>
+                    <Grid.Col span={4}>
                       <Text fz="sm" ta="right">
-                        轨迹
+                        {t('footprint')}
                       </Text>
                     </Grid.Col>
 
@@ -285,8 +329,8 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                         fullWidth
                         size="xs"
                         data={[
-                          { label: '开', value: '1' },
-                          { label: '关', value: '0' },
+                          { label: t('open'), value: '1' },
+                          { label: t('close'), value: '0' },
                         ]}
                         value={appearance.footprint.visible ? '1' : '0'}
                         onChange={(value: string) =>
@@ -303,9 +347,9 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                   </Grid>
 
                   <Grid grow align="center" style={{ marginTop: '26px' }}>
-                    <Grid.Col span={2}>
+                    <Grid.Col span={4}>
                       <Text fz="sm" ta="right">
-                        视场角
+                        {t('fov')}
                       </Text>
                     </Grid.Col>
 
@@ -332,13 +376,13 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
 
             <Accordion.Item value="filtration">
               <Accordion.Control h={30}>
-                <Text fz="sm">过滤</Text>
+                <Text fz="sm">{t('filter')}</Text>
               </Accordion.Control>
               <Accordion.Panel>
                 <Grid grow align="center" style={{ marginTop: '26px' }}>
-                  <Grid.Col span={2}>
+                  <Grid.Col span={4}>
                     <Text fz="sm" ta="right">
-                      高度裁剪
+                      {t('heightClipping')}
                     </Text>
                   </Grid.Col>
 
@@ -363,9 +407,9 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                   </Grid.Col>
                 </Grid>
                 <Grid grow align="center" style={{ marginTop: '26px' }}>
-                  <Grid.Col span={2}>
+                  <Grid.Col span={4}>
                     <Text fz="sm" ta="right">
-                      裁剪反转
+                      {t('invertClipping')}
                     </Text>
                   </Grid.Col>
 
@@ -374,8 +418,8 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                       fullWidth
                       size="xs"
                       data={[
-                        { label: '开', value: '1' },
-                        { label: '关', value: '0' },
+                        { label: t('open'), value: '1' },
+                        { label: t('close'), value: '0' },
                       ]}
                       value={appearance.points.reverse ? '1' : '0'}
                       onChange={(value: string) =>

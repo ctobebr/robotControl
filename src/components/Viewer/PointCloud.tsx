@@ -165,9 +165,10 @@ const PointCloud = () => {
   const [thirdPoints, setThirdPoints] = useState<THREE.BufferGeometry[]>([]);
   const { socket } = useSocket();
   const { appearance, setAppearance } = useSettingStore((state) => state);
-  const { size, alpha, sizeAttenuation, height, reverse } = useSettingStore(
+  const {  size, alpha, sizeAttenuation, height, reverse } = useSettingStore(
     (state) => state.appearance.points
   );
+  const { collectionMode } = useSettingStore((state) => state.appearance);
 
   const { fov, isFirstPerson, follow, followMode } = useSettingStore((state) => state.camera);
 
@@ -186,7 +187,7 @@ const PointCloud = () => {
     let maxX = 0;
     let maxY = 0;
     let maxZ = 0;
-    
+
     socket?.on('PointCloud', (msg) => {
       load(msg, DracoLoader, { worker: false }).then((data) => {
         const { POSITION, COLOR_0 } = data.attributes;
@@ -232,8 +233,17 @@ const PointCloud = () => {
           }
           return [...prev, geometry];
         });
-
-        setThirdPoints((prev) => [...prev, geometry]);
+        if (collectionMode === 'work') {
+          setThirdPoints((prev) => {
+            const newData = [...prev, geometry];
+            if (newData.length > 50000) {
+              newData.shift(); // 超过50000条数据，删除最早的数据
+            }
+            return newData;
+          });
+        } else {
+          setThirdPoints((prev) => [...prev, geometry]);
+        }
       });
     });
   }, [socket]);
@@ -269,8 +279,8 @@ const PointCloud = () => {
       0,
       0,
       (maxVertex.z + minVertex.z) / 2 -
-        (maxHeight * (100 - height[1]) * 0.01) / 2 +
-        (maxHeight * height[0] * 0.01) / 2
+      (maxHeight * (100 - height[1]) * 0.01) / 2 +
+      (maxHeight * height[0] * 0.01) / 2
     );
 
     PointCloudMaterial.uniforms.clipBoxSize2.value = new THREE.Vector3(

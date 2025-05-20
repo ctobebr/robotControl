@@ -9,6 +9,7 @@ import { Download, Trash } from '@phosphor-icons/react';
 import { saveAs } from 'file-saver';
 import classes from './DataListModal.module.css';
 import './DataListModal.module.css';
+import { useTranslation } from 'react-i18next';
 interface DataListModalProps {
   opened: boolean;
   onClose: () => void;
@@ -33,6 +34,7 @@ const formatSize = (size: number) => {
 };
 
 const DataListModal = ({ opened, onClose }: DataListModalProps) => {
+  const { t } = useTranslation();
   const [allData, setAllData] = useState<string[]>([]);
   const [pagination, setPagination] = useState({
     current: 1,
@@ -100,7 +102,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
 
   const handleDeleteDataModal = (name: string) => {
     modals.open({
-      title: '是否要删除该数据',
+      title: t('confirmDeleteData'),
       centered: true,
       children: (
         <>
@@ -113,7 +115,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
             }}
           >
             <div style={{ marginRight: '10px', width: '100%', textAlign: 'center' }}>
-              数据名称：{name}
+              {t('dataName')}: {name}
             </div>
           </div>
           <div
@@ -130,14 +132,14 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                 modals.closeAll();
               }}
             >
-              确认
+              {t('confirm')}
             </Button>
             <Button
               onClick={() => {
                 modals.closeAll();
               }}
             >
-              取消
+              {t('cancel')}
             </Button>
           </div>
         </>
@@ -189,7 +191,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
 
   return (
     <Modal
-      title="数据列表"
+      title={t('dataList')}
       size={600}
       opened={opened}
       onClose={onClose}
@@ -198,20 +200,20 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
       className={classes.dataListModal}
       style={{
         // display: 'flex',
-        '.mantine-Modal-inner': {
+        // '.mantine-Modal-inner': {
           justifyContent: 'left !important',
-        },
+        // },
       }}
     >
       <Stack align="end">
         <Table className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>序号</Table.Th>
-              <Table.Th>数据名称</Table.Th>
-              <Table.Th>创建时间</Table.Th>
+              <Table.Th>{t('index')}</Table.Th>
+              <Table.Th>{t('dataName')}</Table.Th>
+              <Table.Th>{t('createdTime')}</Table.Th>
               {/* <Table.Th>文件大小</Table.Th> */}
-              <Table.Th>操作</Table.Th>
+              <Table.Th>{t('operation')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>

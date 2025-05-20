@@ -27,6 +27,7 @@ import {
   VinylRecord,
   WifiHigh,
   List,
+  Translate,
   ShareNetwork,
 } from '@phosphor-icons/react';
 
@@ -40,10 +41,12 @@ import axios from 'axios';
 import duration from 'dayjs/plugin/duration';
 import { useEffect, useMemo, useState } from 'react';
 import Sidebar from '../Sidebar/Sidebar';
-
+import { useTranslation } from 'react-i18next';
 import IpInput from '../Input/IpInput';
 
 dayjs.extend(duration); // 扩展dayjs以使用持续时间插件
+
+
 
 function formatSecondsToMinutes(seconds: number) {
   const formattedDuration = dayjs.duration(seconds, 'seconds');
@@ -108,7 +111,7 @@ interface changeIpType {
 
 const Header = () => {
   const theme = useMantineTheme();
-
+  const { t, i18n } = useTranslation();
   const { sn, usage, status, recording, recordingTime, networks, setNetworks } = useDeviceStore();
   const { socket } = useSocket();
   const [openSidebar, setOpenSidebar] = useState(false);
@@ -145,12 +148,12 @@ const Header = () => {
     let dataName = dayjs().format('YYYYMMDDHHmmss');
 
     modals.open({
-      title: '请输入录制的数据包名称',
+      title: t('enterRecordedPacketName'),
       centered: true,
       children: (
         <>
           <TextInput
-            label="数据包名称"
+            label={t('dataPacketName')}
             data-autofocus
             placeholder={dataName}
             defaultValue={dataName}
@@ -173,8 +176,7 @@ const Header = () => {
                     setDataNamesNotification(true);
                   } else {
                     axios.post(
-                      `http://${window.location.hostname}:8000/api/devices/${
-                        import.meta.env.VITE_DEVICE_SN
+                      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN
                       }/record_start`,
                       {
                         name: dataName,
@@ -186,7 +188,7 @@ const Header = () => {
             }}
             mt="md"
           >
-            确认
+            {t('confirm')}
           </Button>
         </>
       ),
@@ -195,8 +197,7 @@ const Header = () => {
 
   const handleStopRecording = () => {
     axios.post(
-      `http://${window.location.hostname}:8000/api/devices/${
-        import.meta.env.VITE_DEVICE_SN
+      `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN
       }/record_stop`,
       {}
     );
@@ -204,17 +205,16 @@ const Header = () => {
 
   const handleResetMapping = () => {
     modals.openConfirmModal({
-      title: '重置建图',
+      title: t('resetMapBuilding'),
       centered: true,
       labels: {
-        cancel: '取消',
-        confirm: '确认',
+        cancel: t('cancel'),
+        confirm: t('confirm'),
       },
-      children: <Text fz="sm">重置建图会清除当前渲染并重新初始化建图程序，是否确认重置建图？</Text>,
+      children: <Text fz="sm">{t('resetMapBuildingConfirm')}</Text>,
       onConfirm: () => {
         axios.post(
-          `http://${window.location.hostname}:8000/api/devices/${
-            import.meta.env.VITE_DEVICE_SN
+          `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN
           }/mapping_reset`,
           {}
         );
@@ -273,7 +273,7 @@ const Header = () => {
 
   const handleOpenNetworkModal = () => {
     modals.open({
-      title: '请输入想要修改的网络信息',
+      title: t('enterNetworkInfo'),
       centered: true,
       children: (
         <>
@@ -309,7 +309,7 @@ const Header = () => {
                 });
               }}
             >
-              确认
+              {t('confirm')}
             </Button>
             <Button
               onClick={() => {
@@ -317,7 +317,7 @@ const Header = () => {
                 // modals.closeAll();
               }}
             >
-              初始化
+              {t('initialize')}
             </Button>
           </div>
         </>
@@ -327,7 +327,7 @@ const Header = () => {
 
   const handleChangeIpModal = (data: changeIpType) => {
     modals.open({
-      title: '是否修改该ip',
+      title: t('modifyThisIp'),
       centered: true,
       closeButtonProps: {
         icon: <ArrowUUpLeft></ArrowUUpLeft>,
@@ -343,7 +343,7 @@ const Header = () => {
             }}
           >
             <div style={{ marginRight: '10px', width: '100%', textAlign: 'center' }}>
-              ip地址将{data.type === 1 ? '修改为：' + data.ip : '重置为：192.168.1.251'}
+              {data.type === 1 ? t('ipWillBeChangedTo') + data.ip : t('ipWillBeResetTo') + '192.168.1.251'}
             </div>
           </div>
           <div
@@ -356,16 +356,17 @@ const Header = () => {
           >
             <Button
               onClick={() => {
-                setNetworks({ ...networks, ip: data.ip });
-                localStorage.setItem('networks', JSON.stringify({ ...networks, ip: data.ip }));
+                const ipSegments = data.ip.split('.');
+                const newGw = `${ipSegments[0]}.${ipSegments[1]}.${ipSegments[2]}.1`;
+                setNetworks({ ...networks, ip: data.ip, gw: newGw });
+                localStorage.setItem('networks', JSON.stringify({ ...networks, ip: data.ip, gw: newGw }));
                 axios.post(
-                  `http://${window.location.hostname}:8000/api/devices/${
-                    import.meta.env.VITE_DEVICE_SN
+                  `http://${window.location.hostname}:8000/api/devices/${import.meta.env.VITE_DEVICE_SN
                   }/set_networks`,
                   {
                     networks: {
                       ip: data.ip,
-                      gw: '172.26.28.1',
+                      gw: newGw,
                       netMask: '255.255.255.0',
                       type: data.type,
                     },
@@ -374,20 +375,27 @@ const Header = () => {
                 modals.closeAll();
               }}
             >
-              确认
+              {t('confirm')}
             </Button>
             <Button
               onClick={() => {
                 modals.closeAll();
               }}
             >
-              取消
+              {t('cancel')}
             </Button>
           </div>
         </>
       ),
     });
   };
+
+  const handleToggleLanguage = () => {
+    const newLang = i18n.language === 'zh' ? 'en' : 'zh';
+    i18n.changeLanguage(newLang);
+    localStorage.setItem('lang', newLang);
+  };
+
 
   return (
     <>
@@ -403,23 +411,23 @@ const Header = () => {
           {networKsChange ? (
             <Notification
               color="green"
-              title="IP修改成功"
+              title={t('ipUpdateSuccess')}
               closeButtonProps={{ 'aria-label': 'Hide notification' }}
               onClose={() => {
                 setNetworksNotification(false);
               }}
             >
-              已成功修改IP，请重启设备，并用设置的IP进入
+              {t('ipUpdateSuccessMessage')}
             </Notification>
           ) : (
             <Notification
               color="red"
-              title="IP修改失败"
+              title={t('ipUpdateFailed')}
               onClose={() => {
                 setNetworksNotification(false);
               }}
             >
-              请检查IP格式是否正确
+              {t('ipUpdateFailedMessage')}
             </Notification>
           )}
         </Box>
@@ -436,13 +444,13 @@ const Header = () => {
         >
           <Notification
             color="red"
-            title="数据包名重复"
+            title={t('dataPacketNameDuplicate')}
             closeButtonProps={{ 'aria-label': 'Hide notification' }}
             onClose={() => {
               setDataNamesNotification(false);
             }}
           >
-            该数据包名已被使用，请输入不同的数据包名
+            {t('dataPacketNameDuplicateMessage')}
           </Notification>
         </Box>
       )}
@@ -506,11 +514,11 @@ const Header = () => {
             <Popover.Dropdown w={200} className={classes.popoverDropdown}>
               <Stack gap={4}>
                 <Grid align="center">
-                  <Grid.Col span={6}>
-                    <Text fz="xs">网络状态</Text>
+                  <Grid.Col span={9}>
+                    <Text fz="xs">{t('networkStatus')}</Text>
                   </Grid.Col>
                   <Grid.Col
-                    span={6}
+                    span={3}
                     style={{
                       display: 'flex',
                       justifyContent: 'flex-end',
@@ -525,11 +533,11 @@ const Header = () => {
                 </Grid>
 
                 <Grid align="center">
-                  <Grid.Col span={6}>
-                    <Text fz="xs">建图状态</Text>
+                  <Grid.Col span={9}>
+                    <Text fz="xs">{t('mappingStatus')}</Text>
                   </Grid.Col>
                   <Grid.Col
-                    span={6}
+                    span={3}
                     style={{
                       display: 'flex',
                       justifyContent: 'flex-end',
@@ -544,11 +552,11 @@ const Header = () => {
                 </Grid>
 
                 <Grid align="center">
-                  <Grid.Col span={6}>
-                    <Text fz="xs">录制状态</Text>
+                  <Grid.Col span={9}>
+                    <Text fz="xs">{t('recordingStatus')}</Text>
                   </Grid.Col>
                   <Grid.Col
-                    span={6}
+                    span={3}
                     style={{
                       display: 'flex',
                       justifyContent: 'flex-end',
@@ -574,7 +582,7 @@ const Header = () => {
               sections={[{ value: usage.cpu, color: getColor(usage.cpu) }]}
             />
             <Text fz="sm" c="gray.5" fw="bold">
-              CPU
+              {t('cpu')}
             </Text>
 
             {/* <Text fz="sm" fw="bold">
@@ -589,7 +597,7 @@ const Header = () => {
               sections={[{ value: usage.memory, color: getColor(usage.memory) }]}
             />
             <Text fz="sm" c="gray.5" fw="bold">
-              内存
+              {t('memory')}
             </Text>
             {/* <Text fz="sm" fw="bold">
               {usage.memory}%
@@ -603,7 +611,7 @@ const Header = () => {
               sections={[{ value: usage.disk, color: getColor(usage.disk) }]}
             />
             <Text fz="sm" c="gray.5" fw="bold">
-              硬盘
+              {t('disk')}
             </Text>
 
             {/* <Text fz="sm" fw="bold">
@@ -612,7 +620,33 @@ const Header = () => {
           </Group>
         </Group>
 
-        <Group w={392} justify="flex-end">
+        <Group w={500} justify="flex-end">
+          <Box
+            className={classes.toggleButton}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+            onClick={() => {
+              handleToggleLanguage();
+            }}
+          >
+            <Tooltip
+              label={t('toggleLanguage')}
+              openDelay={1000}
+              fz="xs"
+              position="bottom"
+              bg={'dark'}
+              styles={{
+                tooltip: {
+                  color: 'white',
+                },
+              }}
+            >
+              <Translate color={theme.colors.gray[0]} size={18} />
+            </Tooltip>
+          </Box>
+
           <Box
             className={classes.toggleButton}
             style={{
@@ -624,7 +658,7 @@ const Header = () => {
             }}
           >
             <Tooltip
-              label="网络设置"
+             label={t('networkSettings')}
               openDelay={1000}
               fz="xs"
               position="bottom"
@@ -650,7 +684,7 @@ const Header = () => {
             }}
           >
             <Tooltip
-              label="更多设置"
+              label={t('moreSettings')}
               openDelay={1000}
               fz="xs"
               position="bottom"
@@ -672,7 +706,7 @@ const Header = () => {
             onClick={recording ? handleStopRecording : handleOpenRecordingModal}
           >
             <Text fz="xs">
-              {recording ? `停止录制(${formatSecondsToMinutes(recordingTime)})` : '开始录制'}
+              {recording ? `${t('stopRecording')} (${formatSecondsToMinutes(recordingTime)})` : t('startRecording')}
             </Text>
           </Button>
 
@@ -683,7 +717,7 @@ const Header = () => {
             size="xs"
             onClick={handleResetMapping}
           >
-            <Text fz="xs">重置建图</Text>
+            <Text fz="xs">{t('resetMapping')}</Text>
           </Button>
         </Group>
       </Box>

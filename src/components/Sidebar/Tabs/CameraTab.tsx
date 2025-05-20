@@ -17,9 +17,11 @@ import { CaretRight, Info } from '@phosphor-icons/react';
 // styles
 import useSettingStore from '../../../store/setting';
 import classes from './Tab.module.css';
+import { useTranslation } from 'react-i18next';
 
 const CameraTab = () => {
   const { camera, setCamera } = useSettingStore((state) => state);
+  const { t } = useTranslation();
 
   return (
     <>
@@ -64,7 +66,7 @@ const CameraTab = () => {
 
             <Accordion.Item value="follow">
               <Accordion.Control h={30}>
-                <Text fz="sm">跟随</Text>
+                <Text fz="sm">{t('follow')}</Text>
               </Accordion.Control>
               <Accordion.Panel>
                 <Stack gap={2}>
@@ -97,7 +99,7 @@ const CameraTab = () => {
                     <Grid.Col span={4}>
                       <Group justify="flex-end">
                         <Tooltip
-                          label="设置第一视角的相机跟随模式"
+                          label={t('followModeTooltip')}
                           fz="xs"
                           bg={'dark'}
                           styles={{
@@ -109,7 +111,7 @@ const CameraTab = () => {
                           <Info size={14} />
                         </Tooltip>
                         <Text fz="xs" ta="right">
-                          跟随模式
+                          {t('followMode')}
                         </Text>
                       </Group>
                     </Grid.Col>
@@ -118,8 +120,8 @@ const CameraTab = () => {
                         fullWidth
                         size="xs"
                         data={[
-                          { label: '姿态', value: 'pose' },
-                          { label: '位置', value: 'position' },
+                          { label: t('pose'), value: 'pose' },
+                          { label: t('position'), value: 'position' },
                         ]}
                         value={camera.followMode}
                         onChange={(v) => {
@@ -136,14 +138,14 @@ const CameraTab = () => {
             </Accordion.Item>
             <Accordion.Item value="offset">
               <Accordion.Control h={30}>
-                <Text fz="sm">变换</Text>
+                <Text fz="sm">{t('change')}</Text>
               </Accordion.Control>
               <Accordion.Panel>
                 <Stack gap={2}>
                   <Grid grow align="center">
                     <Grid.Col span={4}>
                       <Text fz="xs" ta="right">
-                        位置 X
+                        {t('position')} X
                       </Text>
                     </Grid.Col>
                     <Grid.Col span={8}>

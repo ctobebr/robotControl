@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface SettingStore {
   appearance: {
+    collectionMode: 'demo' | 'work';
     points: {
       size: number;
       alpha: number;
@@ -67,6 +68,7 @@ interface SettingStore {
 
 const defaultState = {
   appearance: {
+    collectionMode: 'demo' as 'demo' | 'work',
     points: {
       size: 0.2,
       alpha: 0.5,

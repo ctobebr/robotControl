@@ -12,9 +12,10 @@ import {
 import { CaretRight, Eye, EyeClosed } from '@phosphor-icons/react';
 import useSettingStore from '../../../store/setting';
 import classes from './Tab.module.css';
-
+import { useTranslation } from 'react-i18next';
 const ToolsTab = () => {
   const { tools, setTools } = useSettingStore();
+  const { t } = useTranslation();
   return (
     <>
       <Box my={6}>
@@ -28,7 +29,7 @@ const ToolsTab = () => {
             <Accordion.Item value="clip">
               <Box display={'flex'} ta={'center'} pr={16}>
                 <Accordion.Control h={30}>
-                  <Text fz="sm">裁剪工具</Text>
+                  <Text fz="sm">{t('clippingTool')}</Text>
                 </Accordion.Control>
                 <ActionIcon
                   color="gray.5"
@@ -52,7 +53,7 @@ const ToolsTab = () => {
                   <Grid grow align="center">
                     <Grid.Col span={4}>
                       <Text fz="xs" ta="right">
-                        体积裁剪
+                        {t('volumeClipping')}
                       </Text>
                     </Grid.Col>
                     <Grid.Col span={8}>
@@ -60,8 +61,8 @@ const ToolsTab = () => {
                         fullWidth
                         size="xs"
                         data={[
-                          { label: '开启', value: 'on' },
-                          { label: '关闭', value: 'off' },
+                          { label: t('on'), value: 'on' },
+                          { label: t('off'), value: 'off' },
                         ]}
                         value={tools.clip.enabled ? 'on' : 'off'}
                         onChange={(value) => {
@@ -94,7 +95,7 @@ const ToolsTab = () => {
                   <Grid grow align="center">
                     <Grid.Col span={4}>
                       <Text fz="xs" ta="right">
-                        裁剪类型
+                        {t('clippingType')}
                       </Text>
                     </Grid.Col>
                     <Grid.Col span={8}>
@@ -102,8 +103,8 @@ const ToolsTab = () => {
                         fullWidth
                         size="xs"
                         data={[
-                          { label: '内部', value: 'inside' },
-                          { label: '外部', value: 'outside' },
+                          { label: t('inside'), value: 'inside' },
+                          { label: t('outside'), value: 'outside' },
                         ]}
                         value={tools.clip.inside ? 'inside' : 'outside'}
                         onChange={(value) =>
@@ -124,14 +125,14 @@ const ToolsTab = () => {
 
             <Accordion.Item value="stats">
               <Accordion.Control h={30}>
-                <Text fz="sm">性能监控</Text>
+                <Text fz="sm">{t('performanceMonitoring')}</Text>
               </Accordion.Control>
               <Accordion.Panel>
                 <Stack>
                   <Grid grow align="center">
                     <Grid.Col span={4}>
                       <Text fz="xs" ta="right">
-                        显示
+                        {t('display')}
                       </Text>
                     </Grid.Col>
                     <Grid.Col span={8}>
@@ -139,8 +140,8 @@ const ToolsTab = () => {
                         fullWidth
                         size="xs"
                         data={[
-                          { label: '开启', value: 'on' },
-                          { label: '关闭', value: 'off' },
+                          { label: t('on'), value: 'on' },
+                          { label: t('off'), value: 'off' },
                         ]}
                         value={tools.stats.enabled ? 'on' : 'off'}
                         onChange={(value) =>

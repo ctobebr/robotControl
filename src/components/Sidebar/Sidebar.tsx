@@ -16,7 +16,7 @@ import AppearanceTab from './Tabs/AppearanceTab';
 import CameraTab from './Tabs/CameraTab';
 import ToolsTab from './Tabs/ToolsTab';
 import useSettingStore from '../../store/setting';
-
+import { useTranslation } from 'react-i18next';
 // interface ToggleButtonProps {
 //   opened: boolean;
 //   onClick: () => void;
@@ -39,7 +39,7 @@ interface SidebarProps {
 const Sidebar = ({ opened, onClose }: SidebarProps) => {
   // const [opened, toggle] = useDisclosure(false);
   const fullscreen = useFullscreen();
-
+  const { t } = useTranslation();
   return (
     <>
       {/* <ToggleButton opened={opened} onClick={toggle.toggle} /> */}
@@ -53,7 +53,7 @@ const Sidebar = ({ opened, onClose }: SidebarProps) => {
                 gradient={{ from: 'white', to: 'cyan', deg: 90 }}
                 size="lg"
               >
-                更多设置
+                {t('moreSettings')}
               </Text>
             </Stack>
             <Group justify="flex-end">
@@ -71,13 +71,13 @@ const Sidebar = ({ opened, onClose }: SidebarProps) => {
         <Tabs color="gray.1" defaultValue="appearance" mt={10}>
           <Tabs.List px={16}>
             <Tabs.Tab value="appearance" px={6} mx={4}>
-              外观
+              {t('appearance')}
             </Tabs.Tab>
-            <Tabs.Tab value="scene" px={6} mx={4}>
-              视角
+            <Tabs.Tab value="perspective" px={6} mx={4}>
+              {t('perspective')}
             </Tabs.Tab>
             <Tabs.Tab value="advanced" px={6} mx={4}>
-              工具
+              {t('tools')}
             </Tabs.Tab>
           </Tabs.List>
 
@@ -85,7 +85,7 @@ const Sidebar = ({ opened, onClose }: SidebarProps) => {
             <AppearanceTab />
           </Tabs.Panel>
 
-          <Tabs.Panel value="scene">
+          <Tabs.Panel value="perspective">
             <CameraTab />
           </Tabs.Panel>
 

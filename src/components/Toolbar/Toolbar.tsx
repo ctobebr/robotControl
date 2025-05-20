@@ -13,19 +13,19 @@ import {
 import DataListModal from '../Modals/DataListModal';
 import useSettingStore from '../../store/setting';
 import CommonSettings from '../Common/CommonSettings';
-
+import { useTranslation } from 'react-i18next';
 const Toolbar = () => {
   const { setCamera, camera } = useSettingStore((state) => state);
   const { setAppearance, appearance } = useSettingStore((state) => state);
   const [openDataListModal, setOpenDataListModal] = useState(false);
   const [openCommonSettings, setCommonSettings] = useState(false);
-
+  const { t } = useTranslation();
   return (
     <>
       <Box className={classes.toolbar}>
         <Stack>
           <Tooltip
-            label="视角跟随"
+            label={t('viewFollow')}
             openDelay={1000}
             fz="xs"
             position="right"
@@ -62,7 +62,7 @@ const Toolbar = () => {
           >
             <Popover.Target>
               <Tooltip
-                label="切换视角"
+                label={t('switchView')}
                 openDelay={1000}
                 fz="xs"
                 position="right"
@@ -107,7 +107,7 @@ const Toolbar = () => {
                 >
                   <UserFocus size={20} />
                   <Text fz="sm" fw="bold">
-                    第一人称
+                    {t('firstPerson')}
                   </Text>
                 </Stack>
 
@@ -124,7 +124,7 @@ const Toolbar = () => {
                 >
                   <CubeFocus size={20} />
                   <Text fz="sm" fw="bold">
-                    第三人称
+                    {t('thirdPerson')}
                   </Text>
                 </Stack>
               </Stack>
@@ -132,7 +132,7 @@ const Toolbar = () => {
           </Popover>
 
           <Tooltip
-            label="常用设置"
+            label={t('commonSettings')}
             openDelay={1000}
             fz="xs"
             position="right"
@@ -154,7 +154,7 @@ const Toolbar = () => {
           </Tooltip>
 
           <Tooltip
-            label="数据列表"
+            label={t('dataList')}
             openDelay={1000}
             fz="xs"
             position="right"

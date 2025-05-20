@@ -17,12 +17,12 @@ import { CaretRight, Eye, EyeClosed } from '@phosphor-icons/react';
 // styles
 import useSettingStore from '../../../store/setting';
 import classes from './Tab.module.css';
-
+import { useTranslation } from 'react-i18next';
 import 'simplebar-react/dist/simplebar.min.css';
 
 const AppearanceTab = () => {
   const { appearance, setAppearance } = useSettingStore((state) => state);
-
+  const { t } = useTranslation();
   return (
     <Box
       my={6}
@@ -42,7 +42,7 @@ const AppearanceTab = () => {
           {/** 点大小 */}
           <Accordion.Item value="pointcloud">
             <Accordion.Control h={30}>
-              <Text fz="sm">点云</Text>
+              <Text fz="sm">{t('pointCloud')}</Text>
             </Accordion.Control>
             <Accordion.Panel>
               <Stack gap={2}>
@@ -51,7 +51,7 @@ const AppearanceTab = () => {
                   <Grid.Col span={4}>
                     {/** sizeAttenuation */}
                     <Text fz="xs" ta="right">
-                      大小衰减
+                      {t('sizeAttenuation')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -59,8 +59,8 @@ const AppearanceTab = () => {
                       fullWidth
                       size="xs"
                       data={[
-                        { label: '开', value: '1' },
-                        { label: '关', value: '0' },
+                        { label: t('open'), value: '1' },
+                        { label: t('close'), value: '0' },
                       ]}
                       value={appearance.points.sizeAttenuation ? '1' : '0'}
                       onChange={(value: string) =>
@@ -80,7 +80,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      形状
+                      {t('shape')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -90,10 +90,10 @@ const AppearanceTab = () => {
                       allowDeselect={false}
                       value={appearance.points.shape}
                       data={[
-                        { label: '圆形', value: 'circle' },
-                        { label: '矩形', value: 'square' },
+                        { label: t('circle'), value: 'circle' },
+                        { label: t('square'), value: 'square' },
                       ]}
-                      onChange={(v: string|null) =>
+                      onChange={(v: string | null) =>
                         setAppearance({
                           ...appearance,
                           points: {
@@ -112,7 +112,7 @@ const AppearanceTab = () => {
           <Accordion.Item value="scaleplate">
             <Box display={'flex'} ta={'center'} pr={16}>
               <Accordion.Control h={30}>
-                <Text fz="sm">标尺</Text>
+                <Text fz="sm">{t('coordinateRuler')}</Text>
               </Accordion.Control>
               <ActionIcon
                 color="gray.5"
@@ -135,7 +135,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      形状
+                      {t('shape')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -144,10 +144,10 @@ const AppearanceTab = () => {
                       size="xs"
                       variant="filled"
                       data={[
-                        { label: '网格', value: 'grid' },
-                        { label: '极线', value: 'plume' },
+                        { label: t('grid'), value: 'grid' },
+                        { label: t('polar'), value: 'polar' },
                       ]}
-                      onChange={(v: string|null) =>
+                      onChange={(v: string | null) =>
                         setAppearance({
                           ...appearance,
                           scaleplate: {
@@ -163,7 +163,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      大小
+                      {t('size')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -188,7 +188,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      分划
+                      {t('reticle')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -213,7 +213,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      透明度
+                      {t('opacity')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -239,7 +239,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      颜色
+                      {t('color')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -266,7 +266,7 @@ const AppearanceTab = () => {
           <Accordion.Item value="axes">
             <Box display={'flex'} ta={'center'} pr={16}>
               <Accordion.Control h={30}>
-                <Text fz="sm">坐标轴</Text>
+                <Text fz="sm">{t('axes')}</Text>
               </Accordion.Control>
               {/* <ActionIcon
                 color="gray.5"
@@ -289,7 +289,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      大小
+                      {t('size')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -317,7 +317,7 @@ const AppearanceTab = () => {
           <Accordion.Item value="footprint">
             <Box display={'flex'} ta={'center'} pr={16}>
               <Accordion.Control h={30}>
-                <Text fz="s+m">轨迹</Text>
+                <Text fz="sm">{t('footprint')}</Text>
               </Accordion.Control>
               {/* <ActionIcon
                 color="gray.5"
@@ -340,7 +340,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      大小
+                      {t('size')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -365,7 +365,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      颜色
+                      {t('color')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
@@ -392,7 +392,7 @@ const AppearanceTab = () => {
           <Accordion.Item value="location">
             <Box display={'flex'} ta={'center'} pr={16}>
               <Accordion.Control h={30}>
-                <Text fz="sm">定位</Text>
+                <Text fz="sm">{t('positioning')}</Text>
               </Accordion.Control>
               <ActionIcon
                 color="gray.5"
@@ -415,7 +415,7 @@ const AppearanceTab = () => {
                 <Grid grow align="center">
                   <Grid.Col span={4}>
                     <Text fz="xs" ta="right">
-                      大小
+                      {t('size')}
                     </Text>
                   </Grid.Col>
                   <Grid.Col span={8}>
