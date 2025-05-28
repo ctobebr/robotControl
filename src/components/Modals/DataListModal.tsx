@@ -42,6 +42,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     total: 0,
   });
   const [paginationData, setPaginationData] = useState<IData[]>([]);
+  const [loadingStates, setLoadingStates] = useState<{ [key: string]: boolean }>({});
 
   const fetchFileData = async (): Promise<IData[]> => {
     const { data } = await axios.get(`http://${window.location.hostname}:8000/api/dataDetails`);
@@ -79,10 +80,18 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   };
 
   const handleDownloadData = async (name: string) => {
-    const url = `http://${window.location.hostname}:8000/api/downloadData/${name}`;
-    const response = await fetch(url);
-    const blob = await response.blob();
-    saveAs(blob, `${name}.zip`);
+    setLoadingStates((prev) => ({ ...prev, [name]: true }));
+    try {
+      const url = `http://${window.location.hostname}:8000/api/data/download/${name}`;
+      const response = await fetch(url);
+      const blob = await response.blob();
+      saveAs(blob, `${name}.zip`);
+    } catch (error) {
+      console.error('Error downloading data:', error);
+      setLoadingStates((prev) => ({ ...prev, [name]: false }));
+    } finally {
+      setLoadingStates((prev) => ({ ...prev, [name]: false }));
+    }
   };
 
   const handleDeleteDataModal = (name: string) => {
@@ -214,6 +223,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                       variant="light"
                       color="blue"
                       onClick={() => handleDownloadData(item.name)}
+                      loading={loadingStates[item.name] || false}
                     >
                       <Download />
                     </ActionIcon>
