@@ -72,32 +72,10 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   };
 
   const handleDownloadData = async (name: string) => {
-    const url = `http://${window.location.hostname}:9000/data/${name}`;
+    const url = `http://${window.location.hostname}:9000/download-zip/${name}`;
     const response = await fetch(url);
-    const html = await response.text(); // 将响应文本解析为HTML字符串
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, 'text/html');
-    const links = doc.querySelectorAll('a'); // 获取所有链接元素
-    // 遍历链接元素，提取目录信息
-    const directories: any = [];
-    links.forEach((link) => {
-      const href = link.getAttribute('href');
-      if (href !== null && href !== '../') {
-        directories.push(href); // 如果链接以'/'结尾，则表示是一个目录
-      }
-    });
-    const zip = new JSZip();
-    // 遍历文件数组，逐个将文件添加到压缩包中
-    for (const file of directories) {
-      const fileUrl = `http://${window.location.hostname}:9000/data/${name}/${file}`;
-      const fileResponse = await fetch(fileUrl);
-      const fileData = await fileResponse.blob();
-      zip.file(file, fileData);
-    }
-    // 生成压缩包
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    // 下载压缩包
-    saveAs(zipBlob, `${name}.zip`);
+    const blob = await response.blob();
+    saveAs(blob, `${name}.zip`);
   };
 
   const handleDeleteDataModal = (name: string) => {
