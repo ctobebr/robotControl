@@ -44,25 +44,29 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const [paginationData, setPaginationData] = useState<IData[]>([]);
 
   const fetchFileData = async (): Promise<IData[]> => {
-    const { data } = await axios.get(`http://${window.location.hostname}:9000/data`, { responseType: 'text' });
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(data, 'text/html');
-    const preTag = doc.getElementsByTagName('pre')[0];
-    const textContent = preTag.textContent || '';
+    const { data } = await axios.get(`http://${window.location.hostname}:8000/api/dataDetails`);
 
-    const lines = textContent.split('\n').slice(1); // 去掉第一行（不包含文件信息）
     const files: IData[] = [];
 
-    lines.forEach((line) => {
-      const parts = line.trim().split(/\s+/);
-      if (parts.length >= 4) {
-        const name = parts[0].replace(/\/$/, '');
-        const createdTime = `${parts[1]} ${parts[2]}`;
-        const size = Number(parts[3]);
+    data.data.forEach((item: any) => {
+      const name = item.name
+      const size = item.size
 
-        files.push({ name, createdTime, size });
+      // 取前8位作为日期：YYYYMMDD
+      const dateStr = name.slice(0, 8);
+      let createdTime = '';
+
+      // 简单校验：是否是8位数字
+      if (/^\d{8}$/.test(dateStr)) {
+        const year = dateStr.slice(0, 4);
+        const month = dateStr.slice(4, 6);
+        const day = dateStr.slice(6, 8);
+        createdTime = `${year}-${month}-${day}`;
       }
+
+      files.push({ name, createdTime, size });
     });
+
     setAllData(files.map((item) => item.name));
     // sort by createdTime
     files.sort((a, b) => {
@@ -72,7 +76,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   };
 
   const handleDownloadData = async (name: string) => {
-    const url = `http://${window.location.hostname}:9000/downloadData/${name}`;
+    const url = `http://${window.location.hostname}:8000/downloadData/${name}`;
     const response = await fetch(url);
     const blob = await response.blob();
     saveAs(blob, `${name}.zip`);
@@ -179,7 +183,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
       style={{
         // display: 'flex',
         // '.mantine-Modal-inner': {
-          justifyContent: 'left !important',
+        justifyContent: 'left !important',
         // },
       }}
     >

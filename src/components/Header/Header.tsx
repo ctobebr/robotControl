@@ -145,8 +145,8 @@ const Header = () => {
   };
 
   const handleOpenRecordingModal = () => {
-    let dataName = dayjs().format('YYYYMMDDHHmmss');
-
+    let date = dayjs().format('YYYYMMDDHHmmss');
+    let dataName = date + '_';
     modals.open({
       title: t('enterRecordedPacketName'),
       centered: true,
@@ -158,7 +158,8 @@ const Header = () => {
             placeholder={dataName}
             defaultValue={dataName}
             onChange={(event) => {
-              dataName = event.currentTarget.value;
+              const inputValue = event.currentTarget.value;
+              dataName = inputValue ? `${date}_${inputValue}` : date;
             }}
           />
           {/* 显示警告 */}
@@ -658,7 +659,7 @@ const Header = () => {
             }}
           >
             <Tooltip
-             label={t('networkSettings')}
+              label={t('networkSettings')}
               openDelay={1000}
               fz="xs"
               position="bottom"
