@@ -146,7 +146,7 @@ const Header = () => {
 
   const handleOpenRecordingModal = () => {
     let date = dayjs().format('YYYYMMDDHHmmss');
-    let dataName = date + '_';
+    let dataName = date;
     modals.open({
       title: t('enterRecordedPacketName'),
       centered: true,

@@ -52,16 +52,19 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
       const name = item.name
       const size = item.size
 
-      // 取前8位作为日期：YYYYMMDD
-      const dateStr = name.slice(0, 8);
+      // 取前14位作为日期和时间：YYYYMMDDHHMMSS
+      const dateTimeStr = name.slice(0, 14);
       let createdTime = '';
 
-      // 简单校验：是否是8位数字
-      if (/^\d{8}$/.test(dateStr)) {
-        const year = dateStr.slice(0, 4);
-        const month = dateStr.slice(4, 6);
-        const day = dateStr.slice(6, 8);
-        createdTime = `${year}-${month}-${day}`;
+      // 简单校验：是否是14位数字
+      if (/^\d{14}$/.test(dateTimeStr)) {
+        const year = dateTimeStr.slice(0, 4);
+        const month = dateTimeStr.slice(4, 6);
+        const day = dateTimeStr.slice(6, 8);
+        const hour = dateTimeStr.slice(8, 10);
+        const minute = dateTimeStr.slice(10, 12);
+        const second = dateTimeStr.slice(12, 14);
+        createdTime = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
       }
 
       files.push({ name, createdTime, size });
@@ -76,7 +79,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   };
 
   const handleDownloadData = async (name: string) => {
-    const url = `http://${window.location.hostname}:8000/downloadData/${name}`;
+    const url = `http://${window.location.hostname}:8000/api/downloadData/${name}`;
     const response = await fetch(url);
     const blob = await response.blob();
     saveAs(blob, `${name}.zip`);
