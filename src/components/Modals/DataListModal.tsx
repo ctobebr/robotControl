@@ -72,7 +72,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   };
 
   const handleDownloadData = async (name: string) => {
-    const url = `http://${window.location.hostname}:9000/download-zip/${name}`;
+    const url = `http://${window.location.hostname}:9000/downloadData/${name}`;
     const response = await fetch(url);
     const blob = await response.blob();
     saveAs(blob, `${name}.zip`);
