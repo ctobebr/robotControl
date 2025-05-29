@@ -194,47 +194,6 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                 <Stack gap={2}>
                   <Grid grow align="center" style={{ marginTop: '26px' }}>
                     <Grid.Col span={4}>
-                      <Group justify="flex-end">
-                        <Tooltip
-                          label={t('collectionModeTooltip')}
-                          fz="xs"
-                          bg={'dark'}
-                          styles={{
-                            tooltip: {
-                              color: 'white',
-                            },
-                          }}
-                        >
-                          <Info size={14} />
-                        </Tooltip>
-                        <Text fz="sm" ta="right">
-                          {t('collectionMode')}
-                        </Text>
-                      </Group>
-                    </Grid.Col>
-
-                    <Grid.Col span={8}>
-                      <SegmentedControl
-                        fullWidth
-                        size="xs"
-                        data={[
-                          { label: t('demoMode'), value: 'demo' },
-                          { label: t('workMode'), value: 'work' },
-                        ]}
-                        disabled={camera.isFirstPerson}
-                        value={appearance.collectionMode}
-                        onChange={(value: string) =>
-                          setAppearance({
-                            ...appearance,
-                            collectionMode: value as 'demo' | 'work',
-                          })
-                        }
-                      />
-                    </Grid.Col>
-                  </Grid>
-
-                  <Grid grow align="center" style={{ marginTop: '26px' }}>
-                    <Grid.Col span={4}>
                       <Text fz="sm" ta="right">
                         {t('pointSize')}
                       </Text>
@@ -434,6 +393,47 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                     />
                   </Grid.Col>
                 </Grid>
+
+                <Grid grow align="center" style={{ marginTop: '26px' }}>
+                    <Grid.Col span={4}>
+                      <Group justify="flex-end">
+                        <Tooltip
+                          label={t('collectionModeTooltip')}
+                          fz="xs"
+                          bg={'dark'}
+                          styles={{
+                            tooltip: {
+                              color: 'white',
+                            },
+                          }}
+                        >
+                          <Info size={14} />
+                        </Tooltip>
+                        <Text fz="sm" ta="right">
+                          {t('collectionMode')}
+                        </Text>
+                      </Group>
+                    </Grid.Col>
+
+                    <Grid.Col span={8}>
+                      <SegmentedControl
+                        fullWidth
+                        size="xs"
+                        data={[
+                          { label: t('demoMode'), value: 'demo' },
+                          { label: t('workMode'), value: 'work' },
+                        ]}
+                        disabled={camera.isFirstPerson}
+                        value={appearance.collectionMode}
+                        onChange={(value: string) =>
+                          setAppearance({
+                            ...appearance,
+                            collectionMode: value as 'demo' | 'work',
+                          })
+                        }
+                      />
+                    </Grid.Col>
+                  </Grid>
               </Accordion.Panel>
             </Accordion.Item>
           </Accordion>
