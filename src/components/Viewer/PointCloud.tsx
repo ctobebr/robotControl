@@ -216,9 +216,9 @@ const PointCloud = () => {
         setMinVertex(new THREE.Vector3(minX, minY, minZ));
         setMaxVertex(new THREE.Vector3(maxX, maxY, maxZ));
 
-        setMaxLong(Math.abs(maxX) + Math.abs(minX));
-        setMaxWidth(Math.abs(maxY) + Math.abs(minY));
-        setMaxHeight(Math.abs(maxZ) + Math.abs(minZ));
+        setMaxLong(1.5 * (Math.abs(maxX) + Math.abs(minX)));
+        setMaxWidth(1.5 * (Math.abs(maxY) + Math.abs(minY)));
+        setMaxHeight(1.2 * (Math.abs(maxZ) + Math.abs(minZ)));
 
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('color', new THREE.BufferAttribute(COLOR_0.value, 3, true));
