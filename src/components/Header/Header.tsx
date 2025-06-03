@@ -26,6 +26,7 @@ import {
   Target,
   VinylRecord,
   WifiHigh,
+  Info,
   List,
   Translate,
   ShareNetwork,
@@ -274,7 +275,24 @@ const Header = () => {
 
   const handleOpenNetworkModal = () => {
     modals.open({
-      title: t('enterNetworkInfo'),
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {t('enterNetworkInfo')}
+          <Tooltip
+            label={t('networkInfoTooltip')}
+            fz="xs"
+            bg="dark"
+            styles={{
+              tooltip: {
+                color: 'white',
+              },
+            }}
+          >
+            <Info size={14} />
+          </Tooltip>
+        </div>
+      ),
+      size: '560px',
       centered: true,
       children: (
         <>

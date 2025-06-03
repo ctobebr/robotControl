@@ -14,6 +14,7 @@ import {
   Accordion,
   useMantineTheme,
   Tooltip,
+  Flex,
 } from '@mantine/core';
 import { useDisclosure, useFullscreen } from '@mantine/hooks';
 import classes from './CommonSettings.module.css';
@@ -395,12 +396,14 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                 </Grid>
 
                 <Grid grow align="center" style={{ marginTop: '26px' }}>
-                    <Grid.Col span={4}>
-                      <Group justify="flex-end">
+                  <Grid.Col span={4}>
+                    <Group justify="flex-end">
+                      <Flex align="center" gap="xs">
+                        <Text fz="sm">{t('collectionMode')}</Text>
                         <Tooltip
                           label={t('collectionModeTooltip')}
                           fz="xs"
-                          bg={'dark'}
+                          bg="dark"
                           styles={{
                             tooltip: {
                               color: 'white',
@@ -409,31 +412,29 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                         >
                           <Info size={14} />
                         </Tooltip>
-                        <Text fz="sm" ta="right">
-                          {t('collectionMode')}
-                        </Text>
-                      </Group>
-                    </Grid.Col>
+                      </Flex>
+                    </Group>
+                  </Grid.Col>
 
-                    <Grid.Col span={8}>
-                      <SegmentedControl
-                        fullWidth
-                        size="xs"
-                        data={[
-                          { label: t('demoMode'), value: 'demo' },
-                          { label: t('workMode'), value: 'work' },
-                        ]}
-                        disabled={camera.isFirstPerson}
-                        value={appearance.collectionMode}
-                        onChange={(value: string) =>
-                          setAppearance({
-                            ...appearance,
-                            collectionMode: value as 'demo' | 'work',
-                          })
-                        }
-                      />
-                    </Grid.Col>
-                  </Grid>
+                  <Grid.Col span={8}>
+                    <SegmentedControl
+                      fullWidth
+                      size="xs"
+                      data={[
+                        { label: t('demoMode'), value: 'demo' },
+                        { label: t('workMode'), value: 'work' },
+                      ]}
+                      disabled={camera.isFirstPerson}
+                      value={appearance.collectionMode}
+                      onChange={(value: string) =>
+                        setAppearance({
+                          ...appearance,
+                          collectionMode: value as 'demo' | 'work',
+                        })
+                      }
+                    />
+                  </Grid.Col>
+                </Grid>
               </Accordion.Panel>
             </Accordion.Item>
           </Accordion>

@@ -7,6 +7,7 @@
     "resetMapBuilding": "重置建图",
     "resetMapBuildingConfirm": "重置建图会清除当前渲染并重新初始化建图程序，是否确认重置建图？",
     "enterNetworkInfo": "请输入想要修改的网络信息",
+    "networkInfoTooltip": "IP网段结尾只可在2～254之间",
     "modifyThisIp": "是否修改该ip",
     "ipWillBeChangedTo": "ip地址将修改为:",
     "ipWillBeResetTo": "ip地址将重置为:",

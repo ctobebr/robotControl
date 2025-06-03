@@ -7,6 +7,7 @@
     "resetMapBuilding": "Reset Map Building",
     "resetMapBuildingConfirm": "Reset map building will clear the current rendering and reinitialize the map building program, are you sure to reset the map building?",
     "enterNetworkInfo": "Please enter the network information you want to modify",
+    "networkInfoTooltip": "The last number of the IP range can only be between 2 and 254",
     "modifyThisIp": "Do you want to modify this IP?",
     "ipWillBeChangedTo": "The IP will be changed to ",
     "ipWillBeResetTo": "The IP will be reset to ",

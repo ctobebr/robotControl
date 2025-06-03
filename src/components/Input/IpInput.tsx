@@ -35,7 +35,11 @@ const IpInput: React.FC<IpInputProps> = ({ value = '0.0.0.0', onIpChange, disabl
     if (isNaN(newValue)) {
       newValue = 0;
     }
-    newValue = Math.max(0, Math.min(255, newValue));
+    if (index === 3) {
+      newValue = Math.max(2, Math.min(254, newValue));
+    } else {
+      newValue = Math.max(0, Math.min(255, newValue));
+    }
     const newIpAddress = [...ipAddress];
     newIpAddress[index] = newValue.toString();
     setIpAddress(newIpAddress);
@@ -139,6 +143,8 @@ const IpInput: React.FC<IpInputProps> = ({ value = '0.0.0.0', onIpChange, disabl
         ref={ip4Ref}
         size="xs"
         type="number"
+        min={2}
+        max={254}
         classNames={{ wrapper: classes.wrapper, input: classes.input }}
         autoComplete="off"
         value={ipAddress[3]}
