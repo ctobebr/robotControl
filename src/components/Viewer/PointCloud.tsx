@@ -236,7 +236,7 @@ const PointCloud = () => {
         if (collectionMode === 'work') {
           setThirdPoints((prev) => {
             const newData = [...prev, geometry];
-            if (newData.length > 50000) {
+            if (newData.length > 3000) {
               newData.shift(); // 超过50000条数据，删除最早的数据
             }
             return newData;
