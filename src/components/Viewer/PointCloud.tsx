@@ -216,9 +216,9 @@ const PointCloud = () => {
         setMinVertex(new THREE.Vector3(minX, minY, minZ));
         setMaxVertex(new THREE.Vector3(maxX, maxY, maxZ));
 
-        setMaxLong(1.5 * (Math.abs(maxX) + Math.abs(minX)));
-        setMaxWidth(1.5 * (Math.abs(maxY) + Math.abs(minY)));
-        setMaxHeight(1.2 * (Math.abs(maxZ) + Math.abs(minZ)));
+        setMaxLong((Math.abs(maxX) + Math.abs(minX)));
+        setMaxWidth((Math.abs(maxY) + Math.abs(minY)));
+        setMaxHeight((Math.abs(maxZ) + Math.abs(minZ)));
 
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('color', new THREE.BufferAttribute(COLOR_0.value, 3, true));
@@ -279,14 +279,14 @@ const PointCloud = () => {
       0,
       0,
       (maxVertex.z + minVertex.z) / 2 -
-      (maxHeight * (100 - height[1]) * 0.01) / 2 +
-      (maxHeight * height[0] * 0.01) / 2
+      (1.2 * maxHeight * (100 - height[1]) * 0.01) / 2 +
+      (1.2 * maxHeight * height[0] * 0.01) / 2
     );
 
     PointCloudMaterial.uniforms.clipBoxSize2.value = new THREE.Vector3(
-      maxLong,
-      maxWidth,
-      maxHeight * (height[1] - height[0]) * 0.01
+      1.5 * maxLong,
+      1.5 * maxWidth,
+      1.2 * maxHeight * (height[1] - height[0]) * 0.01
     );
     PointCloudMaterial.uniforms.clipBoxReverse2.value = reverse;
 
