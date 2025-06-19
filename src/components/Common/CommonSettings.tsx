@@ -180,7 +180,12 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
           }}
         />
 
-        <ScrollArea.Autosize mah="100%" scrollbarSize={4}>
+        <ScrollArea.Autosize 
+          mah="calc(100vh - 220px)" 
+          scrollbarSize={6}
+          type="auto"
+          style={{ padding: '0 16px' }}
+        >
           <Accordion
             defaultValue={['appearance', 'filtration']}
             multiple
@@ -397,7 +402,6 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
 
                 <Grid grow align="center" style={{ marginTop: '26px' }}>
                   <Grid.Col span={4}>
-                    <Group justify="flex-end">
                       <Flex align="center" gap="xs">
                         <Text fz="sm">{t('collectionMode')}</Text>
                         <Tooltip
@@ -410,10 +414,9 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                             },
                           }}
                         >
-                          <Info size={14} />
+                          <Info size={12} />
                         </Tooltip>
                       </Flex>
-                    </Group>
                   </Grid.Col>
 
                   <Grid.Col span={8}>
@@ -421,8 +424,8 @@ const CommonSettings = ({ opened, onClose }: CommonProps) => {
                       fullWidth
                       size="xs"
                       data={[
-                        { label: t('demoMode'), value: 'demo' },
-                        { label: t('workMode'), value: 'work' },
+                        { label: t('desktopMode'), value: 'demo' },
+                        { label: t('handheldMode'), value: 'work' },
                       ]}
                       disabled={camera.isFirstPerson}
                       value={appearance.collectionMode}

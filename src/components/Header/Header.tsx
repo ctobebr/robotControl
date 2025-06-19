@@ -124,6 +124,7 @@ const Header = () => {
   const [networksNotification, setNetworksNotification] = useState(false);
   const [networKsChange, setNetworKsChange] = useState(false);
   const [dataNamesNotification, setDataNamesNotification] = useState<boolean>(false);
+  const [ipValidationNotification, setIpValidationNotification] = useState<boolean>(false);
   // console.log('network', networks);
 
   const getColor = (value: number) => {
@@ -323,6 +324,10 @@ const Header = () => {
             <Button
               onClick={() => {
                 setNetworksValue((prevNetworksValue) => {
+                  if (!validateIpAddress(prevNetworksValue.ip)) {
+                    setIpValidationNotification(true);
+                    return prevNetworksValue;
+                  }
                   handleChangeIpModal({ ip: prevNetworksValue.ip, type: 1 });
                   return prevNetworksValue;
                 });
@@ -415,6 +420,31 @@ const Header = () => {
     localStorage.setItem('lang', newLang);
   };
 
+  const validateIpAddress = (ip: string): boolean => {
+    const segments = ip.split('.');
+    if (segments.length !== 4) {
+      return false;
+    }
+    
+    for (const segment of segments) {
+      const num = parseInt(segment, 10);
+      if (isNaN(num) || num < 2 || num > 254) {
+        return false;
+      }
+    }
+    
+    return true;
+  };
+
+  useEffect(() => {
+    if (ipValidationNotification) {
+      const timer = setTimeout(() => {
+        setIpValidationNotification(false);
+      }, 5000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [ipValidationNotification]);
 
   return (
     <>
@@ -470,6 +500,28 @@ const Header = () => {
             }}
           >
             {t('dataPacketNameDuplicateMessage')}
+          </Notification>
+        </Box>
+      )}
+
+      {ipValidationNotification && (
+        <Box
+          style={{
+            zIndex: '9999',
+            position: 'absolute',
+            top: 50,
+            right: 0,
+          }}
+        >
+          <Notification
+            color="red"
+            title={t('ipValidationError')}
+            closeButtonProps={{ 'aria-label': 'Hide notification' }}
+            onClose={() => {
+              setIpValidationNotification(false);
+            }}
+          >
+            {t('ipValidationErrorMessage')}
           </Notification>
         </Box>
       )}
