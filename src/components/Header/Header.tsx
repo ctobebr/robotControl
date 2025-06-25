@@ -426,10 +426,23 @@ const Header = () => {
       return false;
     }
     
-    for (const segment of segments) {
-      const num = parseInt(segment, 10);
-      if (isNaN(num) || num < 2 || num > 254) {
+    // 前三段：1-255，最后一段：2-254
+    for (let i = 0; i < segments.length; i++) {
+      const num = parseInt(segments[i], 10);
+      if (isNaN(num)) {
         return false;
+      }
+      
+      if (i < 3) {
+        // 前三段：1-255
+        if (num < 1 || num > 255) {
+          return false;
+        }
+      } else {
+        // 最后一段：2-254
+        if (num < 2 || num > 254) {
+          return false;
+        }
       }
     }
     

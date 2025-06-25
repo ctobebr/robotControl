@@ -16,7 +16,7 @@
     "ipUpdateFailed": "IP update failed",
     "ipUpdateFailedMessage": "Please check if the IP format is correct",
     "ipValidationError": "IP Address Format Error",
-    "ipValidationErrorMessage": "Each segment of the IP address must be between 2 and 254",
+    "ipValidationErrorMessage": "The network segment of the IP address must be between 1 and 255, and the host segment must be between 2 and 254",
     "dataPacketNameDuplicate": "Data packet name duplicate",
     "dataPacketNameDuplicateMessage": "The data packet name has already been used, please enter a different data packet name",
     "networkStatus": "Network Status",

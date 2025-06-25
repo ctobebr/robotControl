@@ -16,7 +16,7 @@
     "ipUpdateFailed": "IP修改失败",
     "ipUpdateFailedMessage": "请检查IP格式是否正确",
     "ipValidationError": "IP地址格式错误",
-    "ipValidationErrorMessage": "IP地址的每个段必须在2到254之间",
+    "ipValidationErrorMessage": "IP地址的网络段必须在1到255之间，主机段必须在2到254之间",
     "dataPacketNameDuplicate": "数据包名重复",
     "dataPacketNameDuplicateMessage": "该数据包名已被使用，请输入不同的数据包名",
     "networkStatus": "网络状态",
