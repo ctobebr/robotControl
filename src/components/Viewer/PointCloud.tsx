@@ -246,7 +246,21 @@ const PointCloud = () => {
         }
       });
     });
-  }, [socket]);
+  }, [socket, collectionMode]);
+
+  // 监听collectionMode变化，处理已存储的数据
+  useEffect(() => {
+    if (collectionMode === 'work') {
+      // 切换到掌机模式时，限制thirdPoints数组长度为3000
+      setThirdPoints((prev) => {
+        if (prev.length > 3000) {
+          return prev.slice(-3000); // 保留最新的3000个点云
+        }
+        return prev;
+      });
+    }
+    // 切换到桌面模式时不需要特殊处理，保持所有数据
+  }, [collectionMode]);
 
   useEffect(() => {
     PointCloudMaterial.uniforms.size.value = size;
