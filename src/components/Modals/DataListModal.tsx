@@ -4,8 +4,7 @@ import { modals } from '@mantine/modals';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { saveAs } from 'file-saver';
-import io from 'socket.io-client';
-
+import { useSocket } from '../../context/socket';
 import { Download, Trash } from '@phosphor-icons/react';
 import { RingProgress, Text } from '@mantine/core';
 import classes from './DataListModal.module.css';
@@ -22,11 +21,9 @@ interface IData {
   size: number;
 }
 
-// socket.io 单例连接
-const socket = io(`http://${window.location.hostname}:8000`);
-
 const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const { t } = useTranslation();
+  const { socket } = useSocket();
   const [allData, setAllData] = useState<string[]>([]);
   const [pagination, setPagination] = useState({ current: 1, pageSize: 6, total: 0 });
   const [paginationData, setPaginationData] = useState<IData[]>([]);
@@ -132,13 +129,13 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
 
     const compressCompleteHandler = () => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: 100 }));
-      socket.off(`zip-progress-${name}`, compressHandler);
-      socket.off(`zip-finish-${name}`, compressCompleteHandler);
+      socket?.off(`zip-progress-${name}`, compressHandler);
+      socket?.off(`zip-finish-${name}`, compressCompleteHandler);
       downloadFile();
     };
 
-    socket.on(`zip-progress-${name}`, compressHandler);
-    socket.on(`zip-finish-${name}`, compressCompleteHandler);
+    socket?.on(`zip-progress-${name}`, compressHandler);
+    socket?.on(`zip-finish-${name}`, compressCompleteHandler);
 
     // 如果后端需要客户端通知开始压缩，取消注释下面
     // socket.emit('start-task', { name });
