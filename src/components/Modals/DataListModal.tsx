@@ -125,17 +125,15 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
     setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
 
-    const compressHandler = (data: { bytes: number }) => {
-      // 这里根据后端实现调整百分比计算
-      // 直接用bytes示例
-      setCompressProgressStates((prev) => ({ ...prev, [name]: data.bytes }));
+    // 监听压缩进度
+    const compressHandler = (data: { percent: number }) => {
+      setCompressProgressStates((prev) => ({ ...prev, [name]: data.percent }));
     };
 
     const compressCompleteHandler = () => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: 100 }));
       socket.off(`zip-progress-${name}`, compressHandler);
       socket.off(`zip-finish-${name}`, compressCompleteHandler);
-
       downloadFile();
     };
 
@@ -210,23 +208,21 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                   <Table.Td>{index + 1}</Table.Td>
                   <Table.Td>{item.name}</Table.Td>
                   <Table.Td>{dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')}</Table.Td>
-                  <Table.Td style={{ width: 100 }}>
-                    <Group>
+                  <Table.Td style={{ width: 120 }}>
+                    <Group gap={8} wrap="nowrap">
                       {isLoading ? (
-                        <RingProgress
-                          size={40}
-                          thickness={6}
-                          sections={[
-                            { value: progress, color: stage === '压缩' ? 'yellow' : 'blue' },
-                          ]}
-                          label={
-                            <Text size="xs" style={{ textAlign: 'center' }}>
-                              {stage}
-                              <br />
-                              {progress}%
-                            </Text>
-                          }
-                        />
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                          <RingProgress
+                            size={32}
+                            thickness={4}
+                            sections={[
+                              { value: progress, color: stage === '压缩' ? 'yellow' : 'blue' },
+                            ]}
+                          />
+                          <Text size="xs" style={{ textAlign: 'center', marginTop: 2 }}>
+                            {stage} {progress}%
+                          </Text>
+                        </div>
                       ) : (
                         <ActionIcon
                           variant="light"
