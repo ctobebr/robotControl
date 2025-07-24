@@ -29,7 +29,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const [paginationData, setPaginationData] = useState<IData[]>([]);
   const [loadingStates, setLoadingStates] = useState<{ [key: string]: boolean }>({});
   const [compressProgressStates, setCompressProgressStates] = useState<{ [key: string]: number }>({});
-  const [downloadProgressStates, setDownloadProgressStates] = useState<{ [key: string]: number }>({});
 
   const fetchFileData = async (): Promise<IData[]> => {
     const { data } = await axios.get(`http://${window.location.hostname}:8000/api/dataDetails`);
@@ -120,38 +119,31 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const handleDownloadData = async (name: string) => {
     setLoadingStates((prev) => ({ ...prev, [name]: true }));
     setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
-    setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
-  
+
     // 监听压缩进度
     const compressHandler = (data: { percent: number }) => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: data.percent }));
     };
-  
+
     const compressCompleteHandler = () => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: 100 }));
       socket?.off(`zip-progress-${name}`, compressHandler);
       socket?.off(`zip-finish-${name}`, compressCompleteHandler);
       // 可以在这里弹提示，或者自动保存文件
     };
-  
+
     socket?.on(`zip-progress-${name}`, compressHandler);
     socket?.on(`zip-finish-${name}`, compressCompleteHandler);
-  
+
     // 先发起下载请求
     downloadFile(name);
   };
-  
+
   const downloadFile = async (name: string) => {
     try {
       const url = `http://${window.location.hostname}:8000/api/${import.meta.env.VITE_DEVICE_SN}/data/download/${name}`;
       const res = await axios.get(url, {
         responseType: 'blob',
-        onDownloadProgress: (progressEvent) => {
-          if (progressEvent.total) {
-            const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-            setDownloadProgressStates((prev) => ({ ...prev, [name]: percent }));
-          }
-        },
       });
       saveAs(res.data, `${name}.zip`);
     } catch (error) {
@@ -159,7 +151,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     } finally {
       setLoadingStates((prev) => ({ ...prev, [name]: false }));
       setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
-      setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
     }
   };
   return (
@@ -175,7 +166,7 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     >
       <Stack align="end">
         <button onClick={() => {
-         handleDownloadData('111')
+          handleDownloadData('111')
         }}>start-task</button>
         <Table className={classes.table}>
           <Table.Thead>
@@ -190,18 +181,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
             {paginationData.map((item, index) => {
               const isLoading = loadingStates[item.name];
               const compress = compressProgressStates[item.name] ?? 0;
-              const download = downloadProgressStates[item.name] ?? 0;
-              let progress = 0;
-              let stage = '';
-              if (isLoading) {
-                if (compress < 100) {
-                  progress = compress;
-                  stage = '压缩';
-                } else {
-                  progress = download;
-                  stage = '下载';
-                }
-              }
               return (
                 <Table.Tr key={item.name}>
                   <Table.Td>{index + 1}</Table.Td>
@@ -215,12 +194,15 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                             size={32}
                             thickness={4}
                             sections={[
-                              { value: progress, color: stage === '压缩' ? 'yellow' : 'blue' },
+                              { value: compress, color: 'yellow' },
                             ]}
                           />
-                          <Text size="xs" style={{ textAlign: 'center', marginTop: 2 }}>
-                            {stage} {progress}%
+                          <Text size="xs" style={{
+                            textAlign: 'center', marginTop: 2, fontSize: 10
+                          }}>
+                            {compress}%
                           </Text>
+
                         </div>
                       ) : (
                         <ActionIcon
