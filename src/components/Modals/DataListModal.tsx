@@ -165,9 +165,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
       style={{ justifyContent: 'left !important' }}
     >
       <Stack align="end">
-        <button onClick={() => {
-          handleDownloadData('111')
-        }}>start-task</button>
         <Table className={classes.table}>
           <Table.Thead>
             <Table.Tr>
