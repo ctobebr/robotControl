@@ -121,48 +121,47 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     setLoadingStates((prev) => ({ ...prev, [name]: true }));
     setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
     setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
-
+  
     // 监听压缩进度
     const compressHandler = (data: { percent: number }) => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: data.percent }));
     };
-
+  
     const compressCompleteHandler = () => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: 100 }));
       socket?.off(`zip-progress-${name}`, compressHandler);
       socket?.off(`zip-finish-${name}`, compressCompleteHandler);
-      downloadFile();
+      // 可以在这里弹提示，或者自动保存文件
     };
-
+  
     socket?.on(`zip-progress-${name}`, compressHandler);
     socket?.on(`zip-finish-${name}`, compressCompleteHandler);
-
-    // 如果后端需要客户端通知开始压缩，取消注释下面
-    // socket.emit('start-task', { name });
-
-    const downloadFile = async () => {
-      try {
-        const url = `http://${window.location.hostname}:8000/api/data/download/${name}`;
-        const res = await axios.get(url, {
-          responseType: 'blob',
-          onDownloadProgress: (progressEvent) => {
-            if (progressEvent.total) {
-              const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-              setDownloadProgressStates((prev) => ({ ...prev, [name]: percent }));
-            }
-          },
-        });
-        saveAs(res.data, `${name}.zip`);
-      } catch (error) {
-        console.error('Error downloading data:', error);
-      } finally {
-        setLoadingStates((prev) => ({ ...prev, [name]: false }));
-        setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
-        setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
-      }
-    };
+  
+    // 先发起下载请求
+    downloadFile(name);
   };
-
+  
+  const downloadFile = async (name: string) => {
+    try {
+      const url = `http://${window.location.hostname}:8000/api/${import.meta.env.VITE_DEVICE_SN}/data/download/${name}`;
+      const res = await axios.get(url, {
+        responseType: 'blob',
+        onDownloadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setDownloadProgressStates((prev) => ({ ...prev, [name]: percent }));
+          }
+        },
+      });
+      saveAs(res.data, `${name}.zip`);
+    } catch (error) {
+      console.error('Error downloading data:', error);
+    } finally {
+      setLoadingStates((prev) => ({ ...prev, [name]: false }));
+      setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
+      setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
+    }
+  };
   return (
     <Modal
       title={t('dataList')}
@@ -175,6 +174,9 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
       style={{ justifyContent: 'left !important' }}
     >
       <Stack align="end">
+        <button onClick={() => {
+         handleDownloadData('111')
+        }}>start-task</button>
         <Table className={classes.table}>
           <Table.Thead>
             <Table.Tr>
