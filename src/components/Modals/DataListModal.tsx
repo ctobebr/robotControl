@@ -191,7 +191,12 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                   <Table.Td style={{ width: 120 }}>
                     <Group gap={8} wrap="nowrap">
                       {isLoading ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                        <div style={{ 
+                          display: 'flex', 
+                          flexDirection: 'column', 
+                          alignItems: 'center',
+                          width: '50px' // 固定宽度
+                        }}>
                           <RingProgress
                             size={32}
                             thickness={4}
