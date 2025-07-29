@@ -29,6 +29,9 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const [paginationData, setPaginationData] = useState<IData[]>([]);
   const [loadingStates, setLoadingStates] = useState<{ [key: string]: boolean }>({});
   const [compressProgressStates, setCompressProgressStates] = useState<{ [key: string]: number }>({});
+  const [downloadProgressStates, setDownloadProgressStates] = useState<{ [key: string]: number }>({});
+  const [stageStates, setStageStates] = useState<{ [key: string]: 'idle' | 'compress' | 'downloading' }>({});
+  const [compressSpeedStates, setCompressSpeedStates] = useState<{ [key: string]: number }>({});
 
   const fetchFileData = async (): Promise<IData[]> => {
     const { data } = await axios.get(`http://${window.location.hostname}:8000/api/dataDetails`);
@@ -119,10 +122,14 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const handleDownloadData = async (name: string) => {
     setLoadingStates((prev) => ({ ...prev, [name]: true }));
     setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
+    setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
+    setStageStates((prev) => ({ ...prev, [name]: 'idle' }));
+    setCompressSpeedStates((prev) => ({ ...prev, [name]: 0 }));
 
     // 监听压缩进度
-    const compressHandler = (data: { percent: number }) => {
+    const compressHandler = (data: { percent: number; speed: number; speedMB: number }) => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: data.percent }));
+      setCompressSpeedStates((prev) => ({ ...prev, [name]: data.speedMB }));
     };
 
     const compressCompleteHandler = () => {
@@ -151,6 +158,8 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     } finally {
       setLoadingStates((prev) => ({ ...prev, [name]: false }));
       setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
+      setStageStates((prev) => ({ ...prev, [name]: 'idle' }));
+      setCompressSpeedStates((prev) => ({ ...prev, [name]: 0 }));
     }
   };
   return (
@@ -178,6 +187,13 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
             {paginationData.map((item, index) => {
               const isLoading = loadingStates[item.name];
               const compress = compressProgressStates[item.name] ?? 0;
+              const download = downloadProgressStates[item.name] ?? 0;
+              const stage = stageStates[item.name] ?? 'idle';
+              const speed = compressSpeedStates[item.name] ?? 0;
+              let progress = 0;
+              if (isLoading && (stage === 'compress' || stage === 'downloading')) {
+                progress = compress;
+              }
               return (
                 <Table.Tr key={item.name}>
                   <Table.Td>{index + 1}</Table.Td>
@@ -185,13 +201,13 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                   <Table.Td>{dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')}</Table.Td>
                   <Table.Td style={{ width: 120 }}>
                     <Group gap={8} wrap="nowrap">
-                      {isLoading ? (
+                      {isLoading && (stage === 'compress' || stage === 'downloading') ? (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                           <RingProgress
                             size={32}
                             thickness={4}
                             sections={[
-                              { value: compress, color: 'yellow' },
+                              { value: progress, color: 'yellow' },
                             ]}
                           />
                           <Text size="xs" style={{
@@ -199,7 +215,11 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                           }}>
                             {compress}%
                           </Text>
-
+                          <Text size="xs" style={{
+                            textAlign: 'center', marginTop: 1, fontSize: 8, color: '#666'
+                          }}>
+                            {speed > 0 ? `${speed} MB/s` : ''}
+                          </Text>
                         </div>
                       ) : (
                         <ActionIcon
