@@ -29,8 +29,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const [paginationData, setPaginationData] = useState<IData[]>([]);
   const [loadingStates, setLoadingStates] = useState<{ [key: string]: boolean }>({});
   const [compressProgressStates, setCompressProgressStates] = useState<{ [key: string]: number }>({});
-  const [downloadProgressStates, setDownloadProgressStates] = useState<{ [key: string]: number }>({});
-  const [stageStates, setStageStates] = useState<{ [key: string]: 'idle' | 'compress' | 'downloading' }>({});
   const [compressSpeedStates, setCompressSpeedStates] = useState<{ [key: string]: number }>({});
 
   const fetchFileData = async (): Promise<IData[]> => {
@@ -122,8 +120,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
   const handleDownloadData = async (name: string) => {
     setLoadingStates((prev) => ({ ...prev, [name]: true }));
     setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
-    setDownloadProgressStates((prev) => ({ ...prev, [name]: 0 }));
-    setStageStates((prev) => ({ ...prev, [name]: 'idle' }));
     setCompressSpeedStates((prev) => ({ ...prev, [name]: 0 }));
 
     // 监听压缩进度
@@ -136,14 +132,10 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
       setCompressProgressStates((prev) => ({ ...prev, [name]: 100 }));
       socket?.off(`zip-progress-${name}`, compressHandler);
       socket?.off(`zip-finish-${name}`, compressCompleteHandler);
-      // 可以在这里弹提示，或者自动保存文件
     };
-
+    downloadFile(name);
     socket?.on(`zip-progress-${name}`, compressHandler);
     socket?.on(`zip-finish-${name}`, compressCompleteHandler);
-
-    // 先发起下载请求
-    downloadFile(name);
   };
 
   const downloadFile = async (name: string) => {
@@ -158,7 +150,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
     } finally {
       setLoadingStates((prev) => ({ ...prev, [name]: false }));
       setCompressProgressStates((prev) => ({ ...prev, [name]: 0 }));
-      setStageStates((prev) => ({ ...prev, [name]: 'idle' }));
       setCompressSpeedStates((prev) => ({ ...prev, [name]: 0 }));
     }
   };
@@ -187,11 +178,9 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
             {paginationData.map((item, index) => {
               const isLoading = loadingStates[item.name];
               const compress = compressProgressStates[item.name] ?? 0;
-              const download = downloadProgressStates[item.name] ?? 0;
-              const stage = stageStates[item.name] ?? 'idle';
               const speed = compressSpeedStates[item.name] ?? 0;
               let progress = 0;
-              if (isLoading && (stage === 'compress' || stage === 'downloading')) {
+              if (isLoading) {
                 progress = compress;
               }
               return (
@@ -201,13 +190,13 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                   <Table.Td>{dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')}</Table.Td>
                   <Table.Td style={{ width: 120 }}>
                     <Group gap={8} wrap="nowrap">
-                      {isLoading && (stage === 'compress' || stage === 'downloading') ? (
+                      {isLoading ? (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                           <RingProgress
                             size={32}
                             thickness={4}
                             sections={[
-                              { value: progress, color: 'yellow' },
+                              { value: compress, color: 'yellow' },
                             ]}
                           />
                           <Text size="xs" style={{
@@ -226,7 +215,6 @@ const DataListModal = ({ opened, onClose }: DataListModalProps) => {
                           variant="light"
                           color="blue"
                           onClick={() => handleDownloadData(item.name)}
-                          loading={loadingStates[item.name] || false}
                         >
                           <Download />
                         </ActionIcon>
